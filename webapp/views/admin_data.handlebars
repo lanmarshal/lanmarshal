@@ -1,0 +1,72 @@
+<script src="/js/send.js"></script>
+<script src="/js/data_requests.js"></script>
+<div class="container py-3" style="max-width: 900px;">
+    <h3>Data Requests</h3>
+
+    <h4 class="mt-4">Waiting for a Decision</h4>
+    <p class="text-body-secondary">These people asked us to delete what the site knows about them. Answer within 30 days.</p>
+    {{#if waiting}}
+    <div class="list-group">
+        {{#each waiting}}
+        <a class="list-group-item list-group-item-action d-flex flex-wrap justify-content-between align-items-center gap-2" href="/admin/data/{{this.id}}">
+            <span class="text-break"><strong>{{this.name}}</strong> <span class="text-body-secondary">asked on <time datetime="{{isoDate this.date}}" data-date></time></span></span>
+            {{> days_left this}}
+        </a>
+        {{/each}}
+    </div>
+    {{else}}
+    <p>Nobody is waiting.</p>
+    {{/if}}
+
+    {{#if decided}}
+    <h4 class="mt-5">Earlier Requests</h4>
+    <div class="table-responsive border rounded">
+        <table class="table align-middle mb-0">
+            <thead><tr><th>Name</th><th>Outcome</th><th>By</th><th>Date</th></tr></thead>
+            <tbody>
+                {{#each decided}}
+                <tr><td class="text-break">{{this.name}}</td><td class="text-break">{{this.state}}{{#if this.reason}}: {{this.reason}}{{/if}}</td><td class="text-break">{{this.by}}</td><td><time datetime="{{isoDate this.date}}"></time></td></tr>
+                {{/each}}
+            </tbody>
+        </table>
+    </div>
+    {{/if}}
+
+    <h4 class="mt-5" id="cleanup">Automatic Cleanup</h4>
+    <p class="text-body-secondary">The site removes private things from old events, always with 30 days of notice here. Put an event on hold if you still need them, such as for a dispute. How long things are kept is in <a href="/admin/settings">Settings</a>.</p>
+    {{#each cleanup.coming}}
+    <form class="border rounded p-3 mb-2 d-flex flex-wrap justify-content-between align-items-center gap-2" data-send="/api/admin/data/hold/{{this.gathering_id}}">
+        <span class="text-break"><strong>{{this.event}}:</strong> {{this.text}} <span class="text-body-secondary">goes on <time datetime="{{isoDate this.date}}" data-date></time></span></span>
+        <input type="hidden" name="hold" value="yes">
+        <button type="submit" class="btn btn-sm btn-outline-warning">Put Event on Hold</button>
+        <div class="alert alert-danger py-2 mb-0 w-100" role="alert" hidden></div>
+    </form>
+    {{else}}
+    <p>Nothing will be removed in the next 30 days.</p>
+    {{/each}}
+    {{#each cleanup.held}}
+    <form class="border border-warning rounded p-3 mb-2 d-flex flex-wrap justify-content-between align-items-center gap-2" data-send="/api/admin/data/hold/{{this.gathering_id}}">
+        <span class="text-break"><strong>{{this.event}}</strong> is on hold since <time datetime="{{isoDate this.since}}" data-date></time></span>
+        <input type="hidden" name="hold" value="no">
+        <button type="submit" class="btn btn-sm btn-outline-secondary">Lift Hold</button>
+        <div class="alert alert-danger py-2 mb-0 w-100" role="alert" hidden></div>
+    </form>
+    {{/each}}
+
+    <h4 class="mt-5">Downloads</h4>
+    <p class="text-body-secondary">Everyone can download what the site knows about them, at the bottom of their profile. They don't need anyone's approval for that. This is who did, with the last one first.</p>
+    {{#if downloads}}
+    <div class="table-responsive border rounded">
+        <table class="table align-middle mb-0">
+            <thead><tr><th>Name</th><th>Downloaded</th></tr></thead>
+            <tbody>
+                {{#each downloads}}
+                <tr><td class="text-break">{{this.name}}</td><td><time datetime="{{isoDate this.date}}"></time></td></tr>
+                {{/each}}
+            </tbody>
+        </table>
+    </div>
+    {{else}}
+    <p>Nobody has done this yet.</p>
+    {{/if}}
+</div>

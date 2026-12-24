@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{{siteTitle (concat "Big Screen - " name)}}</title>
+    <link rel="stylesheet" href="/saira/wdth.css">
+    <link rel="stylesheet" href="/css/schedule.css">
+    <link rel="stylesheet" href="/css/screen.css">
+    {{> site_look}}
+    <script src="/js/schedule.js"></script>
+    <script src="/js/sponsor_banner.js"></script>
+    <script src="/js/score.js"></script>
+    <script src="/js/screen.js"></script>
+</head>
+<body>
+    <main id="screen_stage"></main>
+    <svg id="screen_wipe" aria-hidden="true"><path></path><path></path><path></path></svg>
+    <div id="screen_mark" aria-hidden="true"></div>
+    <footer id="screen_bar">
+        <div id="screen_event"></div>
+        <div id="screen_next"></div>
+        <div id="screen_clock"></div>
+    </footer>
+    <form id="screen_controls" aria-label="Big screen settings">
+        <div class="screen-buttons">
+            <button type="button" id="screen_full">Full Screen</button>
+            <button type="button" id="screen_pause">Pause</button>
+            <button type="button" id="screen_skip">Next</button>
+        </div>
+        <fieldset id="screen_parts"><legend>Show on this screen</legend></fieldset>
+        <p>These choices are kept in the page's address, so each screen can have its own bookmark.</p>
+        <p>Keys: F for full screen, Space to pause, right arrow for next.</p>
+    </form>
+    <script>runScreen({{{screenJSON}}});</script>
+</body>
+</html>

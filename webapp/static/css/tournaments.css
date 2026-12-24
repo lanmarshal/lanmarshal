@@ -1,0 +1,157 @@
+.bracket {
+    display: flex;
+    gap: 1.5rem;
+    overflow-x: auto;
+    padding-bottom: 0.75rem;
+}
+.bracket-round {
+    display: flex;
+    flex: 0 0 14rem;
+    flex-direction: column;
+}
+.bracket-round h5 {
+    font-size: 0.85rem;
+    color: var(--bs-secondary-color);
+}
+/* Spread out, so each match is level with the two before it. */
+.bracket-matches {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    justify-content: space-around;
+    gap: 0.75rem;
+}
+.match {
+    display: block;
+    width: 100%;
+    padding: 0;
+    border: 1px solid var(--bs-border-color);
+    border-radius: 0.375rem;
+    background: #1d2024;
+    color: inherit;
+    font-size: 0.9rem;
+    text-align: left;
+    overflow: hidden;
+}
+.match.bye { visibility: hidden; }
+.match.ready { border-color: var(--accent); }
+button.match:hover, button.match:focus-visible {
+    outline: 2px solid var(--accent);
+}
+.match-number {
+    padding: 0.1rem 0.6rem;
+    background: rgba(255, 255, 255, 0.05);
+    color: var(--bs-secondary-color);
+    font-size: 0.75rem;
+}
+.match-team {
+    display: flex;
+    gap: 0.5rem;
+    padding: 0.3rem 0.6rem;
+}
+.match-team + .match-team { border-top: 1px solid var(--bs-border-color); }
+.match-team .name {
+    flex: 1;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+.match-team.unknown { color: var(--bs-secondary-color); }
+.match-team.won { color: var(--accent); font-weight: 700; }
+.match-team.mine .name { text-decoration: underline; text-underline-offset: 3px; }
+.robin .bracket-matches { justify-content: flex-start; }
+
+.team-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(19rem, 100%), 1fr));
+    gap: 1rem;
+}
+.team {
+    padding: 0.75rem;
+    border: 1px solid var(--bs-border-color);
+    border-radius: 0.375rem;
+    background: #1d2024;
+    overflow-wrap: anywhere;
+}
+.team.disabled { border-style: dashed; background: none; }
+.team.disabled .team-name { color: var(--bs-secondary-color); text-decoration: line-through; }
+.team.over { outline: 2px solid var(--accent); }
+.player {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.3rem 0;
+}
+.player img { width: 24px; height: 24px; border-radius: 0.25rem; }
+.player .form-select { width: 6.5rem; flex: none; }
+.player[draggable="true"] { cursor: grab; }
+.free-list { max-height: 60vh; overflow-y: auto; }
+
+/* High scores */
+.team .btn { white-space: nowrap; flex-shrink: 0; }
+.shots {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(20rem, 100%), 1fr));
+    gap: 1rem;
+    margin-bottom: 1.5rem;
+}
+.shot {
+    margin: 0;
+    border: 1px solid var(--bs-border-color);
+    border-radius: 0.375rem;
+    background: #1d2024;
+    overflow: hidden;
+}
+.shot img, .check-grid img {
+    display: block;
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    background: #000;
+    object-fit: contain;
+}
+.shot:first-child { border-color: var(--accent); }
+/* First place is the biggest, with the others next to it. */
+@media (min-width: 768px) {
+    .shots.three { grid-template-columns: 2fr 1fr; max-width: 66rem; }
+    .shots.three .shot:first-child { grid-row: span 2; }
+    .shots.three .shot:first-child img { height: calc(100% - 2.8rem); aspect-ratio: auto; }
+}
+.shot figcaption {
+    display: flex;
+    align-items: baseline;
+    gap: 0.75rem;
+    padding: 0.6rem 0.9rem;
+}
+.shot figcaption span { flex: 1; overflow-wrap: anywhere; }
+.shot figcaption strong, .score { color: var(--accent); font-variant-numeric: tabular-nums; }
+.shot-preview {
+    display: block;
+    max-width: 100%;
+    max-height: 16rem;
+    border-radius: 0.375rem;
+}
+.check-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(26rem, 100%), 1fr));
+    gap: 1rem;
+}
+.try {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem 0.75rem;
+    padding: 0.4rem 0;
+}
+.try + .try { border-top: 1px solid var(--bs-border-color); }
+
+/* The entries of a contest */
+.entries {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(20rem, 100%), 1fr));
+    gap: 1rem;
+    margin-bottom: 1.5rem;
+}
+.entries .shot { display: flex; flex-direction: column; border-color: var(--bs-border-color); }
+.entries .shot.chosen { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
+.entries figcaption { flex: 1; flex-wrap: wrap; align-items: center; }
+.entries figcaption span { flex: 1 1 8rem; }

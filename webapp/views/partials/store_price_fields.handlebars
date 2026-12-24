@@ -1,0 +1,15 @@
+{{!-- Fields for a special price. Pass it as "tier", or nothing for a new one, and an "id" to keep field ids unique. --}}
+<div class="row g-3">
+    <div class="col-sm-6 col-lg-3">
+        <label for="{{id}}_count" class="form-label">When buying at least</label>
+        <input type="number" id="{{id}}_count" name="item_count" class="form-control" value="{{#if tier}}{{tier.item_count}}{{else}}1{{/if}}" min="1" step="1" required>
+    </div>
+    <div class="col-sm-6 col-lg-3">
+        <label for="{{id}}_price" class="form-label">Price each</label>
+        <div class="input-group"><span class="input-group-text">$</span><input type="number" id="{{id}}_price" name="price" class="form-control" value="{{tier.price}}" min="0" max="999999" step="0.01" required></div>
+    </div>
+    <div class="col-lg-6">
+        <label for="{{id}}_until" class="form-label">Until <span class="text-body-secondary">(empty for no end)</span></label>
+        <input type="datetime-local" id="{{id}}_until" name="price_until" class="form-control" data-value="{{isoDate tier.price_until}}">
+    </div>
+</div>

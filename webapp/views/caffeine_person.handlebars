@@ -1,0 +1,36 @@
+<link rel="stylesheet" type="text/css" href="/css/caffeine.css">
+<script src="/js/admin_forms.js"></script>
+
+<div class="container py-3" style="max-width: 1100px;">
+<div class="caffeine">
+    <p><a href="/caffeine">&lt; Caffeine Log</a></p>
+    <div class="d-flex align-items-center gap-3 mb-3">
+        {{#if person.avatar}}<img src="{{person.avatar}}" alt="" width="64" height="64">{{/if}}
+        <div>
+            <h2 class="mb-0 text-break">{{person.name}}</h2>
+            <div class="level-{{person.level}}">{{person.day}} mg in the last 24 hours{{#if person.label}}: {{person.label}}{{/if}}</div>
+        </div>
+    </div>
+    <p>{{person.mg}} mg in total{{#if person.hourly}}, {{person.hourly}} mg an hour{{/if}}.
+        Favorites: {{#each favorites}}{{#unless @first}}, {{/unless}}{{this.name}} × {{this.count}}{{/each}}</p>
+    <div class="table-responsive">
+        <table class="table align-middle mb-0">
+            <thead><tr><th>Time</th><th>Drink</th><th class="number">Size</th><th class="number">How many</th><th class="number">Caffeine</th>{{#if canDelete}}<th></th>{{/if}}</tr></thead>
+            <tbody>
+                {{#each entries}}
+                <tr>
+                    <td class="text-nowrap"><time datetime="{{isoDate this.createdAt}}"></time></td>
+                    <td class="person">{{this.name}}</td>
+                    <td class="number">{{this.oz}} oz <span class="dim">({{this.ml}} mL)</span></td>
+                    <td class="number">{{this.quantity}}</td>
+                    <td class="number">{{this.mg}} mg</td>
+                    {{#if @root.canDelete}}
+                    <td class="text-end"><form method="POST" action="/caffeine/entry/{{this.id}}/delete" data-confirm="Delete this drink from the log?"><button type="submit" class="btn btn-sm btn-caffeine-line" aria-label="Delete {{this.name}}">Delete</button></form></td>
+                    {{/if}}
+                </tr>
+                {{/each}}
+            </tbody>
+        </table>
+    </div>
+</div>
+</div>

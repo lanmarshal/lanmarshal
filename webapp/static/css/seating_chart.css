@@ -1,0 +1,281 @@
+.seating_grid {
+    margin: 1em auto;
+    border-collapse: collapse;
+}
+
+/* As wide as the chart, so the name and button line up with its edges. */
+.seat-chart {
+    width: fit-content;
+    margin: 0 auto;
+}
+
+.seat-chart .seating_grid {
+    margin: 0.25rem auto 0.5rem;
+}
+
+/* Long names wrap instead of making this wider than the chart. */
+.seat-chart-name {
+    width: 0;
+    min-width: 100%;
+}
+
+.seating_grid td {
+    cursor: pointer;
+    width: 30px;
+    height: 30px;
+    border: 1px solid #393F44;
+    text-align: center;
+    font-family: sans-serif;
+    font-size: 13px
+}
+
+.seating_grid td.reserved {
+    background-color: #F1FB44;
+    font-weight: bold;
+    color: whitesmoke;
+}
+
+.seating_grid td.sittable {
+    background-image: url("/images/lanseat.png");
+    background-size: contain;
+    background-repeat: no-repeat;
+    background-position: center;
+    background-color: #F8931F;
+    font-weight: bold;
+    color: whitesmoke;
+}
+
+.seating_grid td.staff {
+    background-image: url("/images/staffseat.png");
+    background-size: contain;
+    background-repeat: no-repeat;
+    background-position: center;
+    background-color: #2A9FD6;
+    font-weight: bold;
+    color: whitesmoke;
+}
+
+.seating_grid td.nosit {
+    background-color: #F8931F;
+    font-weight: bold;
+    color: whitesmoke;
+}
+
+.seating_grid td.satperson {
+    background-size: contain;
+    background-repeat: no-repeat;
+    background-position: center;
+    background-color: #74E106;
+    font-weight: bold;
+    color: whitesmoke;
+}
+
+.seating_grid td.satstaff {
+    background-size: contain;
+    background-repeat: no-repeat;
+    background-position: center;
+    background-color: #15516d;
+    font-weight: bold;
+    color: whitesmoke;
+}
+
+.seating_grid td.sittable.reserved,
+.seating_grid td.staff.reserved {
+    background-color: #F1FB44;
+}
+
+.seating_grid td.satvendor {
+    background-color: #F81414;
+    font-weight: bold;
+    color: whitesmoke;
+}
+
+/* The seat that was clicked: a frame around it that moves, so it is easy to find on a big chart. */
+.seating_grid td.clicked {
+    position: relative;
+}
+
+.seating_grid td.clicked::after {
+    content: "";
+    position: absolute;
+    inset: -4px;
+    z-index: 2;
+    background: url("/images/seat_frame.svg") center / contain no-repeat;
+    pointer-events: none;
+    animation: seat-frame 0.7s ease-in-out infinite alternate;
+}
+
+@keyframes seat-frame {
+    from { transform: scale(0.8); }
+    to { transform: scale(1.12); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .seating_grid td.clicked::after {
+        animation: none;
+    }
+}
+
+/* A change to this square is being saved. */
+.seating_grid td.saving {
+    opacity: 0.4;
+}
+
+/* The bar for changing seats in Room Management. */
+.seat-tools {
+    z-index: 1010;
+}
+
+.seat-swatch {
+    display: inline-block;
+    width: 18px;
+    height: 18px;
+    vertical-align: text-bottom;
+    background: #F8931F center / contain no-repeat;
+}
+
+.seat-swatch.sittable {
+    background-image: url("/images/lanseat.png");
+}
+
+.seat-swatch.staff {
+    background-color: #2A9FD6;
+    background-image: url("/images/staffseat.png");
+}
+
+/* Selected by staff to reserve several seats together. */
+.seating_grid td.selected-seat {
+    outline: 4px solid #ffffff;
+    outline-offset: -4px;
+    box-shadow: 0 0 0 2px #000000;
+}
+
+.seating_tooltip {
+    position: relative;
+    display: inline-block;
+    border-bottom: 1px dotted black;
+}
+
+.seating_tooltip .tooltiptext {
+    visibility: hidden;
+    width: 120px;
+    background-color: #555;
+    color: #fff;
+    text-align: center;
+    border-radius: 6px;
+    padding: 5px 0;
+    position: absolute;
+    z-index: 1;
+    bottom: 125%;
+    left: 50%;
+    margin-left: -60px;
+    opacity: 0;
+    transition: opacity 0.3s;
+}
+
+.seating_tooltip .seating_tooltiptext::after {
+    content: "";
+    position: absolute;
+    top: 100%;
+    left: 50%;
+    margin-left: -5px;
+    border-width: 5px;
+    border-style: solid;
+    border-color: #555 transparent transparent transparent;
+}
+
+.seating_tooltip:hover .seating_tooltiptext {
+    visibility: visible;
+    opacity: 1;
+}
+
+/* The chart as visitors see it. Room Management has no .seat-view, because the grid lines are needed there. */
+.seat-view .seat-chart {
+    max-width: 100%;
+    padding: 0 0.5rem;
+}
+
+.seat-view .seat-chart-name {
+    font-size: 1.25rem;
+    font-weight: 500;
+}
+
+/* On a small screen the room scrolls sideways, instead of squeezing the seats. */
+.seat-view .seat-room {
+    overflow-x: auto;
+    margin: 0.25rem 0 0.75rem;
+    border: 1px solid var(--bs-border-color);
+    border-radius: 0.5rem;
+    background: var(--bs-tertiary-bg);
+}
+
+.seat-view .seating_grid {
+    margin: 0 auto;
+    border-collapse: separate;
+    border-spacing: 2px;
+}
+
+.seat-view .seating_grid td {
+    width: 28px;
+    min-width: 28px;
+    height: 28px;
+    padding: 0;
+    border: 0;
+    border-radius: 5px;
+    cursor: default;
+}
+
+.seat-view .seating_grid td.sittable,
+.seat-view .seating_grid td.staff,
+.seat-view .seating_grid td.satperson,
+.seat-view .seating_grid td.satstaff {
+    cursor: pointer;
+    transition: transform 0.1s;
+}
+
+.seat-view .seating_grid td.sittable:hover,
+.seat-view .seating_grid td.staff:hover,
+.seat-view .seating_grid td.satperson:hover,
+.seat-view .seating_grid td.satstaff:hover {
+    position: relative;
+    z-index: 1;
+    transform: scale(1.25);
+}
+
+.seat-view .seating_grid td.nosit {
+    background-color: var(--bs-secondary-bg);
+}
+
+.seat-view .mine {
+    box-shadow: 0 0 0 2px var(--bs-tertiary-bg), 0 0 0 4px #ffffff;
+}
+
+.seat-legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 1rem;
+    margin-top: 0.5rem;
+}
+
+.seat-legend .seat-swatch {
+    margin-right: 0.15rem;
+    border-radius: 4px;
+}
+
+.seat-legend .reserved {
+    background-color: #F1FB44;
+}
+
+.seat-legend .taken {
+    background-color: #74E106;
+    color: #000;
+    font-size: 11px;
+    line-height: 18px;
+    text-align: center;
+}
+
+.seat-legend .mine {
+    width: 14px;
+    height: 14px;
+    margin: 0 0.35rem 2px 0.25rem;
+}

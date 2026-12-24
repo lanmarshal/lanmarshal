@@ -1,0 +1,169 @@
+<style>
+    .item-image {
+        width: 160px;
+        height: 160px;
+        object-fit: contain;
+    }
+</style>
+
+<div class="container py-3" style="max-width: 1000px;">
+    <h2 class="mb-3">{{item.name}}</h2>
+    <div class="row g-4">
+        <div class="col-lg-7">
+            <div class="card mb-3">
+                <div class="card-body d-flex flex-wrap flex-sm-nowrap gap-3">
+                    {{#if item.image}}<img class="item-image rounded flex-shrink-0" src="{{item.image}}" alt="">{{/if}}
+                    <div>
+                        <div class="fs-4">
+                            {{#if regularPrice}}<s class="text-body-secondary fs-6">{{regularPrice}}</s> <strong class="text-success">{{price}}</strong>{{else}}<strong>{{price}}</strong>{{/if}}
+                        </div>
+                        <div class="text-body-secondary mb-2">{{item.quantity_left}} remaining</div>
+                        {{#if item.description}}<p class="mb-0">{{item.description}}</p>{{/if}}
+                    </div>
+                </div>
+            </div>
+            {{#if deals}}
+            <div class="card mb-3">
+                <div class="card-body">
+                    <h5>Deals</h5>
+                    {{#each deals}}
+                    <div class="d-flex justify-content-between gap-3">
+                        <span>{{this.label}}{{#if this.until}} <span class="text-body-secondary">until <time datetime="{{isoDate this.until}}"></time></span>{{/if}}</span>
+                        <span class="text-success">{{this.price}} each</span>
+                    </div>
+                    {{/each}}
+                </div>
+            </div>
+            {{/if}}
+            <a href="/store" class="btn btn-outline-secondary">Continue Shopping</a>
+        </div>
+
+        <div class="col-lg-5">
+            <div class="card">
+                <div class="card-body">
+                    {{#if notOnSale}}
+                    <p class="mb-0">
+                        {{#if notOnSale.early}}On sale from <time datetime="{{isoDate item.sale_start}}"></time>.{{/if}}
+                        {{#if notOnSale.ended}}Sales have ended.{{/if}}
+                        {{#if notOnSale.soldOut}}Sold out.{{/if}}
+                    </p>
+                    {{else}}
+                    <form id="item_form">
+                        <label for="item_quantity" class="form-label">How many?</label>
+                        <input type="number" id="item_quantity" class="form-control mb-3" value="1" min="1" max="{{item.quantity_left}}" step="1" required>
+                        {{#if addons}}
+                        <h5>Extras <small class="text-body-secondary">for each one</small></h5>
+                        {{#each addons}}
+                        <div class="border-top py-2 d-flex justify-content-between align-items-center gap-3">
+                            <label for="addon_{{this.id}}">
+                                {{this.name}} <span class="text-body-secondary">{{this.price}}</span>
+                                {{#if this.description}}<span class="d-block small text-body-secondary">{{this.description}}</span>{{/if}}
+                            </label>
+                            {{#if this.choices}}
+                            <select id="addon_{{this.id}}" class="form-select w-auto item-addon" data-addon="{{this.id}}">
+                                <option value="0">None</option>
+                                {{#each this.choices}}<option value="{{this}}">{{this}}</option>{{/each}}
+                            </select>
+                            {{else}}
+                            <span class="text-body-secondary text-nowrap">Sold out</span>
+                            {{/if}}
+                        </div>
+                        {{/each}}
+                        {{/if}}
+                        <div id="item_breakdown" class="border-top pt-2 text-body-secondary"></div>
+                        <div class="d-flex justify-content-between align-items-baseline fs-4 my-2">
+                            <span>Total</span>
+                            <strong id="item_total"></strong>
+                        </div>
+                        <div id="item_problem" class="alert alert-danger py-2" role="alert" hidden></div>
+                        <button type="submit" class="btn btn-primary w-100"><i class="fa-solid fa-cart-shopping"></i>&nbsp;Add to Cart</button>
+                        <p class="small text-body-secondary mt-2 mb-0">Deals also count what is already in your cart.</p>
+                    </form>
+                    {{/if}}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+{{#unless notOnSale}}
+<script>
+    const item = {{{ itemJSON }}};
+    const itemForm = document.getElementById('item_form');
+    const itemQuantity = document.getElementById('item_quantity');
+    const itemProblem = document.getElementById('item_problem');
+    const itemButton = itemForm.querySelector('button[type="submit"]');
+
+    function showItemProblem(message) {
+        itemProblem.textContent = message;
+        itemProblem.hidden = !message;
+    }
+
+    function chosenAddons() {
+        return [...document.querySelectorAll('.item-addon')]
+            .map((select) => ({ ...item.addons.find((addon) => addon.id == select.dataset.addon), count: Number(select.value) }))
+            .filter((addon) => addon.count > 0);
+    }
+
+    // The cart works the price out again, so this is only a preview.
+    function updateTotal() {
+        const quantity = Math.max(0, Math.floor(Number(itemQuantity.value)) || 0);
+        const money = (cents) => `$${(cents / 100).toFixed(2)}`;
+        const each = Math.min(item.regularCents, ...item.tiers.filter((tier) => tier.count <= quantity).map((tier) => tier.cents));
+        const breakdown = document.getElementById('item_breakdown');
+        let total = 0;
+        let seats = quantity;
+        breakdown.replaceChildren();
+        const add = (count, name, cents) => {
+            const row = document.createElement('div');
+            row.className = 'd-flex justify-content-between gap-3';
+            for (const text of [`${count} × ${name} at ${money(cents)}`, money(count * cents)]) {
+                const cell = document.createElement('span');
+                cell.textContent = text;
+                row.append(cell);
+            }
+            breakdown.append(row);
+            total += count * cents;
+        };
+        if (quantity) add(quantity, item.name, each);
+        let short = '';
+        for (const addon of quantity ? chosenAddons() : []) {
+            if (quantity * addon.count > addon.left) short = `Only ${addon.left} left of ${addon.name}.`;
+            add(quantity * addon.count, addon.name, addon.cents);
+            if (addon.isSeat) seats += quantity * addon.count;
+        }
+        document.getElementById('item_total').textContent = money(total);
+        if (seats > item.left) short = `Only ${item.left} left.`;
+        showItemProblem(short);
+        itemButton.disabled = Boolean(short);
+    }
+
+    itemForm.addEventListener('input', updateTotal);
+    itemForm.addEventListener('submit', async (event) => {
+        event.preventDefault();
+        itemButton.disabled = true;
+        showItemProblem('');
+        try {
+            const response = await fetch('/api/store/cart', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    order_action: 'addDetailLine',
+                    order_item: item.id,
+                    order_quantity: itemQuantity.value,
+                    addons: Object.fromEntries(chosenAddons().map((addon) => [addon.id, addon.count])),
+                }),
+            });
+            if (response.ok) {
+                window.location = '/store/cart';
+                return;
+            }
+            showItemProblem(response.status === 400 ? await response.text() : 'Something went wrong. Please try again.');
+        } catch {
+            showItemProblem('Could not reach the site. Please try again.');
+        }
+        itemButton.disabled = false;
+    });
+    updateTotal();
+</script>
+{{/unless}}

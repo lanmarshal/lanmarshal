@@ -1,0 +1,117 @@
+{{!-- Adds or edits a tournament. Pass the formats as "kinds", "units", "voters", MAX_PER_TEAM, MAX_TRIES, and whether it is for "staff", who also need the "sponsors". --}}
+<div class="modal fade" id="tournament_dialog" tabindex="-1" aria-labelledby="tournament_title" aria-hidden="true">
+  <div class="modal-dialog modal-lg">
+    <form class="modal-content" id="tournament_form">
+      <div class="modal-header">
+        <h5 class="modal-title" id="tournament_title"></h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+        {{#unless staff}}
+        <div id="tournament_notice" class="alert alert-info">
+          <strong>This will be an unofficial tournament.</strong> You run it, not our staff.
+          <ul class="mb-0 mt-1">
+            <li>Staff have to approve it before anyone can see it or sign up.</li>
+            <li>You start it, keep it going and settle disagreements.</li>
+            <li>Captains report the scores themselves, unless you turn that off below.</li>
+            <li>After it is approved, only staff can change the name, game and rules.</li>
+          </ul>
+        </div>
+        {{/unless}}
+        <div class="row g-3">
+          <div class="col-md-6">
+            <label for="tournament_name" class="form-label">Name</label>
+            <input type="text" id="tournament_name" name="name" class="form-control" maxlength="100" autocomplete="off" required>
+          </div>
+          <div class="col-md-6">
+            <label for="tournament_game" class="form-label">Game (optional)</label>
+            <input type="text" id="tournament_game" name="game" class="form-control" maxlength="100" autocomplete="off">
+          </div>
+          <div class="col-md-6">
+            <label for="tournament_start" class="form-label">Starts</label>
+            <input type="datetime-local" id="tournament_start" name="date_start" class="form-control" required>
+          </div>
+          <div class="col-md-6">
+            <label for="tournament_kind" class="form-label">Format</label>
+            <select id="tournament_kind" name="kind" class="form-select">{{#each kinds}}<option value="{{this.id}}">{{this.name}}</option>{{/each}}</select>
+            <div class="form-text" data-format="boiloff">Everyone plays at once, and {{#if staff}}staff{{else}}you{{/if}} choose who goes through each round.</div>
+            <div class="form-text" data-format="station">People take turns at a game you set up, and {{#if staff}}staff{{else}}you{{/if}} enter their scores. The best one counts.</div>
+            <div class="form-text" data-format="remote">People play at their own PC, and send in their score with a screenshot. It counts once {{#if staff}}staff{{else}}you{{/if}} approve it.</div>
+            <div class="form-text" data-format="contest">People send in a screenshot, such as of something they built. {{#if staff}}Staff{{else}}You{{/if}} approve them, and then people vote.</div>
+          </div>
+          <div class="col-6" data-format="matches">
+            <label for="tournament_size" class="form-label">Players on a team</label>
+            <input type="number" id="tournament_size" name="team_size" class="form-control" min="1" max="{{MAX_PER_TEAM}}" value="5" required>
+            <div class="form-text">1 for solo games</div>
+          </div>
+          <div class="col-6">
+            <label for="tournament_max" class="form-label">Most teams or players (optional)</label>
+            <input type="number" id="tournament_max" name="max_teams" class="form-control" min="2" max="64">
+          </div>
+          <div class="col-6" data-format="scores contest">
+            <label for="tournament_tries" class="form-label"><span data-format="scores">Tries for each player (optional)</span><span data-format="contest">Entries for each player</span></label>
+            <input type="number" id="tournament_tries" name="tries" class="form-control" min="1" max="{{MAX_TRIES}}">
+            <div class="form-text" data-format="scores">Leave empty for no limit</div>
+          </div>
+          <div class="col-md-6" data-format="scores">
+            <label for="tournament_unit" class="form-label">What counts</label>
+            <select id="tournament_unit" name="unit" class="form-select">{{#each units}}<option value="{{this.id}}">{{this.name}}</option>{{/each}}</select>
+            <div class="form-check mt-1">
+              <input type="checkbox" id="tournament_low" name="low_wins" class="form-check-input">
+              <label for="tournament_low" class="form-check-label">The lowest wins, such as the fastest time</label>
+            </div>
+          </div>
+          <div class="col-md-6" data-format="scores contest">
+            <label for="tournament_scores_stop" class="form-label"><span data-format="scores">Last moment for scores (optional)</span><span data-format="contest">Voting opens</span></label>
+            <input type="datetime-local" id="tournament_scores_stop" name="scores_stop" class="form-control">
+            <div class="form-text" data-format="scores">{{#if staff}}Staff{{else}}You{{/if}} can still check scores after that, and then finish the tournament.</div>
+            <div class="form-text" data-format="contest">No new entries are taken after that.</div>
+          </div>
+          <div class="col-md-6" data-format="contest">
+            <label for="tournament_vote_stop" class="form-label">Voting closes</label>
+            <input type="datetime-local" id="tournament_vote_stop" name="vote_stop" class="form-control">
+            <div class="form-text">Nobody sees the votes until then.</div>
+          </div>
+          <div class="col-12" data-format="contest">
+            <label for="tournament_voters" class="form-label">Who can vote</label>
+            <select id="tournament_voters" name="voters" class="form-select">{{#each voters}}<option value="{{this.id}}">{{this.name}}</option>{{/each}}</select>
+            <div class="form-text">Everyone has to log in with Steam to vote. This can't change once someone has voted.</div>
+          </div>
+          {{#if staff}}{{#if @root.site.features.sponsors}}
+          <div class="col-12">
+            <label for="tournament_sponsor" class="form-label">Sponsored by (optional)</label>
+            <select id="tournament_sponsor" name="sponsor" class="form-select"><option value="">No sponsor</option>{{#each sponsors}}<option value="{{this.id}}">{{this.company}}</option>{{/each}}</select>
+            <div class="form-text">{{#unless sponsors}}No company has said yes to this event yet. {{/unless}}Companies are listed here once they are marked <strong>Said Yes</strong> in <a href="/admin/sponsors">Sponsorship Manager</a>.</div>
+          </div>
+          {{/if}}{{/if}}
+          <div class="col-12">
+            <label for="tournament_description" class="form-label">Rules and details (optional)</label>
+            <textarea id="tournament_description" name="description" class="form-control" rows="5" maxlength="5000"></textarea>
+          </div>
+          <div class="col-12">
+            <div class="form-check">
+              <input type="checkbox" id="tournament_open" name="signups_open" class="form-check-input">
+              <label for="tournament_open" class="form-check-label">People can sign up</label>
+            </div>
+            <div class="form-check" data-format="matches">
+              <input type="checkbox" id="tournament_reporting" name="captains_report" class="form-check-input" aria-describedby="tournament_reporting_about">
+              <label for="tournament_reporting" class="form-check-label">Captains can report scores</label>
+              <div id="tournament_reporting_about" class="form-text mt-0">A match counts once both captains report the same score. Otherwise only {{#if staff}}staff{{else}}you and our staff{{/if}} enter scores.</div>
+            </div>
+            {{#if staff}}
+            <div class="form-check">
+              <input type="checkbox" id="tournament_visible" name="visible" class="form-check-input">
+              <label for="tournament_visible" class="form-check-label">Show it to visitors</label>
+            </div>
+            {{/if}}
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <div id="tournament_form_problem" class="alert alert-danger py-2 mb-0 me-auto" role="alert" hidden></div>
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+        <button type="submit" id="tournament_save" class="btn btn-primary">Save</button>
+      </div>
+    </form>
+  </div>
+</div>

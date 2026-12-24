@@ -1,0 +1,105 @@
+/* Used by the schedule and its staff page. The kinds are listed in routes/schedule/schedule.js. */
+.kind-general { --kind: #9aa4b0; }
+.kind-tournament { --kind: #ff9a2e; }
+.kind-food { --kind: #5fc97a; }
+.kind-giveaway { --kind: #c792ea; }
+.kind-social { --kind: #57b6f2; }
+
+.kind-label {
+    color: var(--kind);
+    font-size: 0.8rem;
+    font-weight: 600;
+    white-space: nowrap;
+}
+.kind-label::before {
+    content: "";
+    display: inline-block;
+    width: 0.6em;
+    height: 0.6em;
+    margin-right: 0.4em;
+    border-radius: 50%;
+    background: var(--kind);
+}
+.schedule-day {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    padding: 0.5rem 0;
+    background: var(--bs-body-bg);
+    border-bottom: 1px solid var(--bs-border-color);
+}
+.schedule-item {
+    display: grid;
+    grid-template-columns: 8rem 1fr;
+    gap: 1rem;
+    margin-top: 0.75rem;
+}
+.schedule-time {
+    padding-top: 0.75rem;
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+}
+.schedule-card {
+    min-width: 0;
+    padding: 0.75rem 1rem;
+    border-left: 4px solid var(--kind);
+    border-radius: 0.375rem;
+    background: #1d2024;
+    overflow-wrap: anywhere;
+}
+.schedule-details {
+    white-space: pre-line;
+}
+.schedule-item.past {
+    opacity: 0.55;
+}
+.schedule-item.now .schedule-card {
+    background: #2b2620;
+    box-shadow: 0 0 0 1px var(--accent);
+}
+@media (max-width: 575.98px) {
+    .schedule-item {
+        grid-template-columns: 1fr;
+        gap: 0.25rem;
+    }
+    .schedule-time {
+        display: flex;
+        gap: 0.4rem;
+        padding-top: 0.25rem;
+        text-align: left;
+    }
+}
+
+/* Where the event starts and ends */
+.schedule-mark {
+    display: grid;
+    grid-template-columns: 8rem 1fr;
+    gap: 1rem;
+    align-items: center;
+    margin-top: 0.75rem;
+    color: var(--bs-primary-text-emphasis);
+}
+.schedule-mark .schedule-time {
+    padding-top: 0;
+}
+.schedule-mark-line {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    font-weight: 600;
+}
+.schedule-mark-line::after {
+    content: "";
+    flex: 1;
+    border-top: 2px solid var(--bs-primary);
+}
+.schedule-mark-row td {
+    color: var(--bs-primary-text-emphasis);
+    background: var(--bs-primary-bg-subtle);
+}
+@media (max-width: 575.98px) {
+    .schedule-mark {
+        grid-template-columns: auto 1fr;
+        gap: 0.5rem;
+    }
+}

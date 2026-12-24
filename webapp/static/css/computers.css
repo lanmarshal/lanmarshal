@@ -1,0 +1,39 @@
+.computer-specs {
+    display: grid;
+    grid-template-columns: max-content 1fr;
+    gap: 0.1rem 0.75rem;
+    margin: 0.5rem 0;
+    font-size: 0.9rem;
+}
+.computer-specs dt {
+    font-weight: normal;
+    color: var(--bs-secondary-color);
+}
+.computer-specs dd {
+    margin: 0;
+    overflow-wrap: anywhere;
+}
+.computer-story {
+    margin: 0.5rem 0;
+    font-size: 0.9rem;
+    overflow-wrap: anywhere;
+    white-space: pre-line;
+}
+.computer-photos {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+}
+.computer-photos figure {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.25rem;
+    margin: 0;
+}
+.computer-photos img {
+    width: 7.5rem;
+    height: 5.5rem;
+    border-radius: 0.375rem;
+    object-fit: cover;
+}

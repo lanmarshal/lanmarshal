@@ -1,0 +1,241 @@
+<style>
+    .cart-image {
+        width: 72px;
+        height: 72px;
+        object-fit: contain;
+    }
+    /* Keeps PayPal's button from getting a white box around it on the dark page. */
+    #paypal_button {
+        color-scheme: light;
+    }
+</style>
+
+<script src="/js/send.js"></script>
+<div class="container py-3" style="max-width: 1000px;">
+    <h2 class="mb-3">Your Cart</h2>
+    <div class="row g-4">
+        <div class="col-lg-8">
+            {{#each cart.lines}}
+            <div class="card mb-3">
+                <div class="card-body">
+                    {{#if this.unavailable}}
+                    <div class="d-flex justify-content-between align-items-center gap-3">
+                        <div class="text-warning">No longer for sale. Please remove this to check out.</div>
+                        <button type="button" class="btn btn-sm btn-outline-danger cart-remove" data-line="{{this.id}}">Remove</button>
+                    </div>
+                    {{else}}
+                    <div class="d-flex gap-3">
+                        {{#if this.image}}<img class="cart-image rounded flex-shrink-0" src="{{this.image}}" alt="">{{/if}}
+                        <div class="flex-grow-1">
+                            <div class="d-flex justify-content-between gap-3">
+                                <h5 class="mb-1">{{this.name}}</h5>
+                                <strong>{{this.total}}</strong>
+                            </div>
+                            <div class="text-body-secondary">
+                                {{this.quantity}} × {{#if this.regularPrice}}<s>{{this.regularPrice}}</s> <span class="text-success">{{this.unitPrice}}</span>{{else}}{{this.unitPrice}}{{/if}}
+                            </div>
+                            {{#if this.description}}<div class="small text-body-secondary mt-1">{{this.description}}</div>{{/if}}
+                        </div>
+                    </div>
+                    {{#if this.addons}}
+                    <ul class="list-unstyled border-top mt-3 pt-2 mb-0">
+                        {{#each this.addons}}
+                        <li class="d-flex justify-content-between gap-3">
+                            <span>+ {{this.name}} <span class="text-body-secondary">{{this.quantity}} × {{this.unitPrice}}</span></span>
+                            <span>{{this.total}}</span>
+                        </li>
+                        {{/each}}
+                    </ul>
+                    {{/if}}
+                    <div class="text-end mt-2">
+                        <button type="button" class="btn btn-sm btn-outline-danger cart-remove" data-line="{{this.id}}">Remove</button>
+                    </div>
+                    {{/if}}
+                </div>
+            </div>
+            {{/each}}
+            <a href="/store" class="btn btn-outline-secondary">Continue Shopping</a>
+        </div>
+
+        <div class="col-lg-4">
+            <div class="card">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-baseline fs-4 mb-3">
+                        <span>Total</span>
+                        <strong class="cart-total">{{cart.total}}</strong>
+                    </div>
+                    <div id="cart_problem" class="alert alert-danger py-2" role="alert" hidden></div>
+                    {{#if policyID}}
+                    <div class="form-check mb-2">
+                        <input type="checkbox" id="cart_policy" class="form-check-input">
+                        <label for="cart_policy" class="form-check-label">I have read the <a href="/policy" target="_blank">event policy</a> and agree to it</label>
+                    </div>
+                    {{> policy_age}}
+                    <p class="small text-body-secondary">Anyone you give a ticket to, such as your child, has to answer this too, from their own account.</p>
+                    {{/if}}
+                    {{#if blocked}}
+                    {{#if cart.hasUnavailable}}<p class="mb-0">Something in your cart is no longer for sale. Remove it to check out.</p>{{/if}}
+                    {{#if cart.shortages}}
+                    <div class="text-warning">{{#each cart.shortages}}<div>{{this}}.</div>{{/each}}</div>
+                    <p class="mb-0">Remove some to check out. You can add fewer from the store.</p>
+                    {{/if}}
+                    {{else if user_id}}
+                    {{#if takesPayPal}}
+                    <div id="paypal_button"></div>
+                    <a id="paypal_link" href="/store/checkout" class="cart-checkout btn btn-warning w-100" hidden>Check Out with PayPal</a>
+                    {{/if}}
+                    {{#if doorOpen}}
+                    <button type="button" id="door_button" class="btn btn-outline-light w-100 mt-2">Reserve and Pay at the Door</button>
+                    <div class="form-text">You get your tickets now, and pay {{cart.total}} when you check in.</div>
+                    {{/if}}
+                    {{#if cannotPay}}
+                    <p class="mb-0">{{#if doorLater}}You can finish your order and pay at the door from <time datetime="{{isoDate doorLater}}" data-long></time>. Your cart will still be here.{{else}}You can't pay on the site right now. Ask our staff.{{/if}}</p>
+                    {{/if}}
+                    {{else}}
+                    <p>Log in to finish your order. Your cart will still be here.</p>
+                    <a href="/auth/steam" class="btn btn-primary w-100"><i class="fa-brands fa-steam-symbol"></i>&nbsp;Log in with Steam</a>
+                    {{/if}}
+                    {{#if session.isAdmin}}{{#if user_id}}
+                    <hr>
+                    <a href="/store/admincheckout" class="cart-checkout btn btn-sm btn-outline-danger w-100">Admin Checkout (no payment)</a>
+                    {{/if}}{{/if}}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    function showCartProblem(message) {
+        const problem = document.getElementById('cart_problem');
+        problem.textContent = message;
+        problem.hidden = !message;
+    }
+
+    // The box for the event's policy. It isn't there when they already agreed, or aren't buying a ticket.
+    const policy = document.getElementById('cart_policy');
+    function policyChecked() {
+        if (!policy) return true;
+        if (!policy.checked) {
+            showCartProblem('Read the event policy and check the box to agree to it first.');
+            policy.focus();
+            return false;
+        }
+        if (!document.querySelector('[name="policy_age"]:checked')) {
+            showCartProblem('Choose whether you will be 18 at the event.');
+            document.getElementById('policy_adult').focus();
+            return false;
+        }
+        return true;
+    }
+    async function savePolicy() {
+        if (!policy) return;
+        const response = await fetch('/api/policy/agree', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ id: Number('{{policyID}}'), under_18: document.getElementById('policy_minor').checked }),
+        });
+        if (response.status === 409) window.location = '/store/cart'; // it changed, so they have to read it again
+        if (!response.ok) throw new Error(`Agreeing failed with status ${response.status}`);
+    }
+    for (const input of document.querySelectorAll('#cart_policy, [name="policy_age"]')) input.addEventListener('change', () => showCartProblem(''));
+    for (const link of document.querySelectorAll('.cart-checkout')) {
+        link.addEventListener('click', async (event) => {
+            event.preventDefault();
+            if (!policyChecked()) return;
+            try {
+                await savePolicy();
+                window.location = link.href;
+            } catch {
+                showCartProblem('Could not save that you agree. Please try again.');
+            }
+        });
+    }
+
+    document.getElementById('door_button')?.addEventListener('click', async (event) => {
+        const button = event.currentTarget;
+        if (!policyChecked()) return;
+        button.disabled = true;
+        showCartProblem('');
+        try {
+            await savePolicy();
+            const { reply, error } = await sendJSON('/api/store/door');
+            if (reply) return void (window.location = `/store/receipt/${reply.order}`);
+            showCartProblem(`${error}.`);
+        } catch {
+            showCartProblem('Could not save that you agree. Please try again.');
+        }
+        button.disabled = false;
+    });
+
+    for (const button of document.querySelectorAll('.cart-remove')) {
+        button.addEventListener('click', async () => {
+            if (!window.confirm("Are you sure you'd like to remove this item and its options?")) return;
+            button.disabled = true;
+            try {
+                const response = await fetch('/api/store/cart', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ order_action: 'removeLine', cartLineID: button.dataset.line }),
+                });
+                if (!response.ok) throw new Error(`Status ${response.status}`);
+                window.location = '/store/cart';
+            } catch {
+                button.disabled = false;
+                showCartProblem('Could not remove that. Please try again.');
+            }
+        });
+    }
+</script>
+
+{{#unless blocked}}{{#if user_id}}{{#if takesPayPal}}
+<script>
+    // Shown instead of PayPal's button if that can't load, for example because of an ad blocker.
+    function showPayPalLink() {
+        document.getElementById('paypal_button').hidden = true;
+        document.getElementById('paypal_link').hidden = false;
+    }
+
+    function showPayPalButton() {
+        const button = paypal.Buttons({
+            fundingSource: paypal.FUNDING.PAYPAL,
+            style: { color: 'gold', shape: 'rect', label: 'checkout', height: 48 },
+            onClick: (data, actions) => (policyChecked() ? actions.resolve() : actions.reject()),
+            async createOrder() {
+                showCartProblem('');
+                await savePolicy();
+                const response = await fetch('/api/store/checkout', { method: 'POST' });
+                if (response.status === 409) window.location = '/store/cart'; // sold out, or the policy changed: the page says what
+                if (!response.ok) throw new Error(`Checkout failed with status ${response.status}`);
+                return (await response.json()).id;
+            },
+            // The server takes the payment and creates the tickets.
+            onApprove(data) {
+                window.location = `/store/ipn?token=${encodeURIComponent(data.orderID)}`;
+            },
+            onCancel() {
+                showCartProblem('Checkout was cancelled, and you have not been charged.');
+            },
+            onError(error) {
+                console.error(error);
+                showCartProblem('PayPal had a problem, and you have not been charged. Please try again.');
+                showPayPalLink();
+            },
+        });
+        if (!button.isEligible()) return showPayPalLink();
+        button.render('#paypal_button').catch(showPayPalLink);
+    }
+
+    const paypalClientID = {{{ paypalClientID }}};
+    if (paypalClientID) {
+        const sdk = document.createElement('script');
+        const options = new URLSearchParams({ 'client-id': paypalClientID, currency: 'USD', intent: 'capture', components: 'buttons' });
+        sdk.src = `https://www.paypal.com/sdk/js?${options}`;
+        sdk.onload = showPayPalButton;
+        sdk.onerror = showPayPalLink;
+        document.head.append(sdk);
+    } else {
+        showPayPalLink();
+    }
+</script>
+{{/if}}{{/if}}{{/unless}}

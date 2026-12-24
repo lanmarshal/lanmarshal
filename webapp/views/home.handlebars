@@ -1,0 +1,122 @@
+<script src="/js/sponsor_banner.js"></script>
+<style>
+    .countdown-part {
+        min-width: 4.5rem;
+        padding: 0.5rem;
+        border-radius: 0.5rem;
+        background: rgba(0, 0, 0, 0.45);
+    }
+    .countdown-number {
+        color: var(--accent);
+        font-size: 1.75rem;
+        font-weight: 700;
+        font-variant-numeric: tabular-nums;
+        line-height: 1.2;
+    }
+    .news-article {
+        overflow-wrap: anywhere;
+    }
+    .news-article img, .news-article video, .news-article iframe {
+        max-width: 100%;
+    }
+    .news-article img {
+        height: auto;
+    }
+</style>
+
+<div class="container py-3" style="max-width: 960px;">
+    <div class="card text-center p-4 p-md-5 mb-4">
+        {{#if site.logo}}<div class="mb-4"><img src="{{site.logo}}" alt="{{site.name}}" class="site-logo"></div>{{/if}}
+        <h1 class="mb-3 text-break">{{gatheringName}}</h1>
+        <div class="fs-5">
+            {{#if gatheringStart}}<time data-long datetime="{{isoDate gatheringStart}}"></time>{{else}}Dates to be announced{{/if}}
+        </div>
+        {{#if gatheringStop}}<div>to <time data-long datetime="{{isoDate gatheringStop}}"></time></div>{{/if}}
+        {{#if place}}
+        <div class="mt-2 text-body-secondary">
+            {{#each place}}<div>{{this}}</div>{{/each}}
+            <a href="/directions" target="_blank" rel="noopener">Directions</a>
+        </div>
+        {{/if}}
+
+        <div id="countdown" class="mt-4" data-start="{{isoDate gatheringStart}}" data-stop="{{isoDate gatheringStop}}" hidden>
+            <div id="countdown_label" class="mb-2"></div>
+            <div id="countdown_parts" class="d-flex flex-wrap justify-content-center gap-2" role="timer" aria-live="off"></div>
+        </div>
+
+        <div class="d-flex flex-wrap justify-content-center gap-2 mt-4">
+            {{#if ticketPrice}}<a class="btn btn-lg btn-primary" href="/store">Get Tickets from {{ticketPrice}}</a>{{/if}}
+            {{#if hasSchedule}}<a class="btn btn-lg btn-outline-light" href="/schedule">Schedule</a>{{/if}}
+            <a class="btn btn-lg btn-outline-light" href="/seating">Seating</a>
+            {{#if site.discord}}<a class="btn btn-lg btn-outline-light" href="/join_us">Discord</a>{{/if}}
+            {{#if site.features.caffeine}}<a class="btn btn-lg btn-outline-light" id="home_caffeine" href="/caffeine" hidden>Caffeine Log</a>{{/if}}
+        </div>
+        {{#if saleStart}}<div class="mt-3">Tickets go on sale <strong><time datetime="{{isoDate saleStart}}" data-long></time></strong></div>{{/if}}
+        {{#if soldOut}}<div class="mt-3 text-warning">Tickets are sold out</div>{{/if}}
+    </div>
+
+    {{#each newsItemsOnDisplay}}
+    <article class="card mb-4">
+        <div class="card-body">
+            <h2 class="h4 card-title border-bottom pb-2 mb-3">{{{this.title}}}</h2>
+            <div class="news-article">{{{this.article}}}</div>
+        </div>
+    </article>
+    {{/each}}
+
+    <section id="home_partners" hidden>
+        <h2 class="h4 text-center mb-3">Thank You to Our Sponsors</h2>
+        <div class="row g-3 justify-content-center"></div>
+    </section>
+</div>
+
+<script>
+    // Counts down to the event, then says it is on, then that it is over.
+    (() => {
+        const box = document.getElementById('countdown');
+        const label = document.getElementById('countdown_label');
+        const parts = document.getElementById('countdown_parts');
+        const { start, stop } = box.dataset;
+        if (!start) return;
+        const names = { y: 'year', mo: 'month', d: 'day', h: 'hour', m: 'minute', s: 'second' };
+
+        function update() {
+            const left = formatCountdown(start);
+            const over = stop && new Date(stop) <= new Date();
+            label.textContent = left ? 'Starts in' : over ? 'That was it! Thanks for coming.' : 'Happening now!';
+            label.className = left ? 'mb-2 text-body-secondary' : 'fs-4';
+            parts.replaceChildren(...(left ? left.split(' ') : []).map((part) => {
+                const [, number, unit] = /^(\d+)([a-z]+)$/.exec(part);
+                const element = document.createElement('div');
+                element.className = 'countdown-part';
+                const value = document.createElement('div');
+                value.className = 'countdown-number';
+                value.textContent = number;
+                const name = document.createElement('div');
+                name.className = 'small text-body-secondary';
+                name.textContent = names[unit] + (number === '1' ? '' : 's');
+                element.append(value, name);
+                return element;
+            }));
+            box.hidden = false;
+            document.getElementById('home_caffeine')?.toggleAttribute('hidden', Boolean(left || over)); // only while the event is on
+            if (over || (!left && !stop)) clearInterval(timer);
+        }
+        const timer = setInterval(update, 1000);
+        update();
+    })();
+
+    {{#if site.features.sponsors}}
+    fetch('/api/sponsorsdata').then((response) => response.json()).then(({ aaData }) => {
+        if (!aaData.length) return;
+        const section = document.getElementById('home_partners');
+        section.hidden = false; // first, because long names are measured once they are on the page
+        section.querySelector('.row').replaceChildren(...sponsorShuffler()(aaData).map((sponsor) => {
+            const column = document.createElement('div');
+            column.className = 'col-md-6';
+            column.append(sponsorBanner(sponsor));
+            return column;
+        }));
+    }).catch(() => {}); // the page is fine without them
+    {{/if}}
+</script>

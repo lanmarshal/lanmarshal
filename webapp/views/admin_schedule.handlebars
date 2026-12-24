@@ -1,0 +1,31 @@
+<link rel="stylesheet" type="text/css" href="/css/schedule.css">
+<script src="/js/send.js"></script>
+<script src="/js/schedule.js"></script>
+
+<div class="container py-3">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-3">
+        <div>
+            <h3 class="mb-0">Schedule Manager</h3>
+            <div class="text-body-secondary">{{gatheringName}}</div>
+        </div>
+        <div class="d-flex gap-2">
+            <a class="btn btn-outline-secondary" href="/schedule">View Schedule</a>
+            <button type="button" id="schedule_add" class="btn btn-primary">Add Item</button>
+        </div>
+    </div>
+    <div id="schedule_problem" class="alert alert-danger py-2" role="alert" hidden></div>
+
+    <div id="schedule_table_box" class="table-responsive border rounded">
+        <table class="table table-hover align-middle mb-0">
+            <thead>
+                <tr><th>Time</th><th>Title</th><th>Type</th><th>Place</th><th class="text-end">Actions</th></tr>
+            </thead>
+            <tbody id="schedule_table"></tbody>
+        </table>
+    </div>
+    <p id="schedule_none" class="text-body-secondary" hidden>Nothing is planned yet. Add the first item!</p>
+</div>
+
+{{> schedule_dialog kinds=kinds staff=true}}
+
+<script>document.addEventListener('DOMContentLoaded', () => manageSchedule({{{scheduleJSON}}}));</script>

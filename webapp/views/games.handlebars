@@ -1,0 +1,113 @@
+<script src="/js/people.js"></script>
+<script src="/js/send.js"></script>
+<div class="container py-3" style="max-width: 900px;">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
+        <h3 class="mb-0">Popular Games</h3>
+        {{#if waiting}}<button type="button" id="games_update" class="btn btn-sm btn-primary">Update from Steam ({{waiting}})</button>{{/if}}
+    </div>
+    <p class="text-body-secondary">What people with a ticket for {{gatheringName}} have on Steam. {{sharing}} of {{holders}} share their games{{#if private}}, and {{private}} keep them private{{/if}}. These are totals only, so nobody can see who owns what.</p>
+    <div id="games_problem" class="alert alert-danger py-2" role="alert" hidden></div>
+
+    <div class="d-flex flex-wrap gap-2 mb-3">
+        <input type="search" id="games_search" class="form-control" style="max-width: 20rem;" placeholder="Find a game" aria-label="Find a game" autocomplete="off">
+        <div class="btn-group" role="group" aria-label="Order">
+            <button type="button" class="btn btn-outline-primary active" data-order="owners" aria-pressed="true">Most Owned</button>
+            <button type="button" class="btn btn-outline-primary" data-order="recent" aria-pressed="false">Played Lately</button>
+        </div>
+        <select id="games_released" class="form-select w-auto" aria-label="Release date">
+            <option value="">Released Any Time</option>
+            <option value="1">Past Year</option>
+            <option value="2">Past 2 Years</option>
+            <option value="5">Past 5 Years</option>
+            <option value="10">Past 10 Years</option>
+        </select>
+    </div>
+    <div class="d-flex flex-wrap align-items-center gap-2 mb-2" role="group" aria-label="Filters">
+        {{#each labels}}
+        <button type="button" class="btn btn-sm btn-outline-primary" data-label="{{this.id}}" aria-pressed="false">{{this.name}}</button>
+        {{/each}}
+    </div>
+    <p id="games_count" class="small text-body-secondary mb-2" role="status"></p>
+    <div class="table-responsive border rounded">
+        <table class="table align-middle mb-0">
+            <thead><tr><th>Game</th><th class="text-end">Own it</th><th class="text-end">Played in the last 2 weeks</th></tr></thead>
+            <tbody id="games_list"></tbody>
+        </table>
+    </div>
+    <p id="games_none" class="text-body-secondary mt-3" hidden></p>
+</div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', () => {
+        const games = {{{gamesJSON}}};
+        const sharing = {{sharing}};
+        const get = (id) => document.getElementById(id);
+        const names = new Map([...document.querySelectorAll('[data-label]')].map((button) => [button.dataset.label, button.textContent]));
+        const wantedLabels = new Set(); // a game needs all of these
+        let order = 'owners';
+
+        function show() {
+            const wanted = get('games_search').value.trim().toLowerCase();
+            const other = order === 'owners' ? 'recent' : 'owners';
+            const years = Number(get('games_released').value);
+            const since = new Date();
+            since.setFullYear(since.getFullYear() - years);
+            const inTime = (game) => !years || (game.released && new Date(game.released) >= since);
+            const found = games.filter((game) => inTime(game) && game.name.toLowerCase().includes(wanted) && game[order] > 0 && [...wantedLabels].every((label) => game.labels.includes(label)))
+                .sort((a, b) => b[order] - a[order] || b[other] - a[other] || a.name.localeCompare(b.name));
+            const shown = found.slice(0, 200);
+            get('games_count').textContent = !found.length ? '' : found.length > shown.length ? `The first ${shown.length} of ${found.length} games` : `${found.length} ${found.length === 1 ? 'game' : 'games'}`;
+            get('games_list').replaceChildren(...shown.map((game) => {
+                const row = make('tr');
+                const name = make('td', 'text-break');
+                const link = make('a', 'link-light', game.name);
+                Object.assign(link, { href: `https://store.steampowered.com/app/${game.id}`, target: '_blank', rel: 'noopener noreferrer' });
+                name.append(link, make('div', 'small text-body-secondary', [...game.released ? [new Date(game.released).getUTCFullYear()] : [], ...game.labels.map((label) => names.get(label))].join(' · ')));
+                const owners = make('td', 'text-end text-nowrap', game.owners);
+                owners.append(make('span', 'text-body-secondary', ` (${Math.round((game.owners / sharing) * 100)}%)`));
+                row.append(name, owners, make('td', 'text-end', game.recent));
+                return row;
+            }));
+            get('games_none').hidden = shown.length > 0;
+            get('games_none').textContent = games.length ? 'No games found.' : 'No games yet. They are added when people log in.';
+        }
+
+        get('games_search').addEventListener('input', show);
+        get('games_released').addEventListener('change', show);
+        for (const button of document.querySelectorAll('[data-order]')) {
+            button.addEventListener('click', () => {
+                order = button.dataset.order;
+                for (const other of document.querySelectorAll('[data-order]')) {
+                    other.classList.toggle('active', other === button);
+                    other.setAttribute('aria-pressed', other === button);
+                }
+                show();
+            });
+        }
+        for (const button of document.querySelectorAll('[data-label]')) {
+            button.addEventListener('click', () => {
+                const on = !wantedLabels.has(button.dataset.label);
+                wantedLabels[on ? 'add' : 'delete'](button.dataset.label);
+                button.classList.toggle('active', on);
+                button.setAttribute('aria-pressed', on);
+                show();
+            });
+        }
+        // A few people at a time, so this shows how far it is.
+        get('games_update')?.addEventListener('click', async ({ target }) => {
+            target.disabled = true;
+            showMessage('games_problem');
+            for (;;) {
+                const { reply, error } = await sendJSON('/api/games/update');
+                if (error) {
+                    showMessage('games_problem', error);
+                    target.disabled = false;
+                    return;
+                }
+                if (!reply.left) return window.location.reload();
+                target.textContent = `Updating, ${reply.left} to go`;
+            }
+        });
+        show();
+    });
+</script>

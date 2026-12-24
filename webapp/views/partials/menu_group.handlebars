@@ -1,0 +1,4 @@
+<h6 class="dropdown-header">{{title}}</h6>
+{{#each links}}
+<a class="dropdown-item" href="{{href}}"><i class="{{icon}} fa-fw"></i>&nbsp;{{text}}{{#if waiting}} <span class="badge text-bg-warning" title="Waiting for a decision">{{waiting}}</span>{{/if}}</a>
+{{/each}}

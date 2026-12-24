@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en" data-bs-theme="dark">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{{userName}} - {{roomName}}</title>
+    <link rel="stylesheet" type="text/css" href="/bootstrap/css/bootstrap.css">
+    <link rel="stylesheet" type="text/css" href="/css/seating_chart.css">
+    <style>
+        .seating_grid td {
+            cursor: default;
+            min-width: 30px;
+        }
+        .seating_grid td.found {
+            background-color: #F81414;
+            outline: 4px solid #F81414;
+            outline-offset: 2px;
+        }
+    </style>
+</head>
+<body class="p-3 text-center">
+    <h4>{{userName}}</h4>
+    <div>{{roomName}}: {{x}} x {{y}}</div>
+    <table class="seating_grid">
+        {{#each rows}}
+        <tr>
+            {{#each this}}
+            <td class="{{this.classes}}" title="{{this.title}}"></td>
+            {{/each}}
+        </tr>
+        {{/each}}
+    </table>
+    <script>
+        document.querySelector('.found')?.scrollIntoView({ block: 'center', inline: 'center' });
+    </script>
+</body>
+</html>

@@ -1,0 +1,98 @@
+<div class="container py-3" style="max-width: 900px;">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-3">
+        <div>
+            <h3 class="mb-0">{{role}}</h3>
+            <div class="text-body-secondary">{{gathering.name}}</div>
+        </div>
+        <div class="d-flex gap-2">
+            <a href="/admin/gathering/{{otherPage}}/{{gathering.id}}" class="btn btn-outline-primary">{{otherRole}}</a>
+            <a href="/admin/gathering" class="btn btn-outline-secondary">Back to Events</a>
+        </div>
+    </div>
+    <p class="text-body-secondary">{{about}} Changes take effect right away.</p>
+    <div id="people_problem" class="alert alert-danger py-2" role="alert" hidden></div>
+
+    <div class="row g-4">
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-body">
+                    <h5>Current {{role}} <span id="people_count" class="badge text-bg-secondary"></span></h5>
+                    <div id="people_current"></div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-body">
+                    <h5>Add Someone</h5>
+                    <input type="search" id="people_search" class="form-control mb-2" placeholder="Steam name or ID" aria-label="Steam name or ID" autocomplete="off">
+                    <div id="people_results"></div>
+                    <p class="small text-body-secondary mt-2 mb-0">People appear here once they have logged in to the site.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="/js/people.js"></script>
+<script>
+    const gatheringID = {{gathering.id}};
+    const kind = {{{ kindJSON }}}; // "Admin" or "Staff"
+    const allUsers = {{{ allUsers }}};
+    let members = {{{ members }}}; // { id, user_id }
+    const searchBox = document.getElementById('people_search');
+    const mostResults = 8;
+
+    async function send(button, values, done) {
+        const problem = document.getElementById('people_problem');
+        problem.hidden = true;
+        button.disabled = true;
+        try {
+            const response = await fetch('/api/admin/gathering', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ gathering_id: gatheringID, ...values }),
+            });
+            if (!response.ok || response.redirected) throw new Error(`Status ${response.status}`);
+            done(await response.json());
+            show();
+        } catch {
+            problem.textContent = 'That did not work. Please refresh the page and try again.';
+            problem.hidden = false;
+            button.disabled = false;
+        }
+    }
+
+    function show() {
+        const current = document.getElementById('people_current');
+        document.getElementById('people_count').textContent = members.length;
+        const people = members.map((member) => ({ member, user: allUsers.find(({ id }) => id == member.user_id) || { name: 'Deleted user' } }));
+        people.sort((a, b) => byName(a.user, b.user));
+        current.replaceChildren(...people.map(({ member, user }) => (
+            personRow(user, 'Remove', 'btn-outline-danger', (button) => {
+                if (!window.confirm(`Remove ${user.name} from ${kind === 'Admin' ? 'admins' : 'staff'}?`)) return;
+                send(button, { action: `delete${kind}`, user_id: member.id }, () => {
+                    members = members.filter(({ id }) => id !== member.id);
+                });
+            }))));
+        if (!members.length) current.append(make('p', 'text-body-secondary mb-0', 'Nobody yet.'));
+
+        const wanted = searchBox.value.trim().toLowerCase();
+        const matches = allUsers
+            .filter((user) => !members.some((member) => member.user_id == user.id))
+            .filter((user) => String(user.name).toLowerCase().includes(wanted) || String(user.steamID) === wanted)
+            .sort(byName);
+        const results = document.getElementById('people_results');
+        results.replaceChildren(...matches.slice(0, mostResults).map((user) => (
+            personRow(user, 'Add', 'btn-primary', (button) => {
+                send(button, { action: `add${kind}`, user_id: user.id }, (added) => {
+                    members.push({ id: added[`new${kind}`], user_id: user.id });
+                });
+            }))));
+        if (!matches.length) results.append(make('p', 'text-body-secondary mb-0', 'Nobody found.'));
+        if (matches.length > mostResults) results.append(make('p', 'small text-body-secondary mb-0', `${matches.length - mostResults} more. Type a name to narrow it down.`));
+    }
+
+    searchBox.addEventListener('input', show);
+    show();
+</script>

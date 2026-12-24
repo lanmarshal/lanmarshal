@@ -1,0 +1,176 @@
+<script src="/js/send.js"></script>
+<script src="/js/people.js"></script>
+<script src="/js/shrink.js"></script>
+<script src="/js/discord_text.js"></script>
+<script src="/js/announce.js"></script>
+<link rel="stylesheet" href="/css/announce.css">
+
+<div class="container py-3">
+    <h3 class="mb-0">Announcements</h3>
+    <p class="text-body-secondary">Write a card, see what it looks like, and the bot posts it in Discord.</p>
+
+    <h5>Ideas</h5>
+    <div id="ideas_now" class="ideas mb-2"></div>
+    <p id="ideas_none" class="text-body-secondary" hidden>There is nothing on the site to announce right now.</p>
+    <div class="mb-4">
+        <div class="small text-body-secondary mb-1">Or start from one of these and fill in the rest:</div>
+        <div id="ideas_templates" class="d-flex flex-wrap gap-2"></div>
+    </div>
+
+    <form id="card_form" novalidate>
+    <div class="row g-4" id="card_editor">
+        <div class="col-lg-6">
+            <div class="d-flex justify-content-between align-items-center mb-2">
+                <h5 class="mb-0">Your Card</h5>
+                <button type="button" id="card_clear" class="btn btn-sm btn-outline-light">Clear</button>
+            </div>
+            <div class="mb-3">
+                <label for="card_title" class="form-label">Title</label>
+                <input id="card_title" class="form-control" maxlength="256" autocomplete="off">
+            </div>
+            <div class="mb-3">
+                <div class="d-flex justify-content-between"><label for="card_description" class="form-label">Message</label><span id="card_count" class="small text-body-secondary"></span></div>
+                <div class="btn-toolbar gap-1 mb-1" role="toolbar" aria-label="Formatting">
+                    <button type="button" class="btn btn-sm btn-dark" data-tool="bold" title="Bold" aria-label="Bold"><i class="fa-solid fa-bold"></i></button>
+                    <button type="button" class="btn btn-sm btn-dark" data-tool="italic" title="Italic" aria-label="Italic"><i class="fa-solid fa-italic"></i></button>
+                    <button type="button" class="btn btn-sm btn-dark" data-tool="heading" title="Heading" aria-label="Heading"><i class="fa-solid fa-heading"></i></button>
+                    <button type="button" class="btn btn-sm btn-dark" data-tool="list" title="List" aria-label="List"><i class="fa-solid fa-list-ul"></i></button>
+                    <button type="button" class="btn btn-sm btn-dark" data-tool="quote" title="Quote" aria-label="Quote"><i class="fa-solid fa-quote-left"></i></button>
+                    <button type="button" class="btn btn-sm btn-dark" data-tool="link" title="Link" aria-label="Link"><i class="fa-solid fa-link"></i></button>
+                    <button type="button" class="btn btn-sm btn-dark" data-bs-toggle="collapse" data-bs-target="#card_time" aria-expanded="false" aria-controls="card_time" title="Time" aria-label="Time"><i class="fa-regular fa-clock"></i></button>
+                    <button type="button" class="btn btn-sm btn-dark" data-bs-toggle="collapse" data-bs-target="#card_emoji" aria-expanded="false" aria-controls="card_emoji" title="Emoji" aria-label="Emoji"><i class="fa-regular fa-face-smile"></i></button>
+                </div>
+                <div id="card_time" class="collapse"><div class="border rounded p-2 mb-1">
+                    <div class="d-flex flex-wrap gap-2">
+                        <input type="datetime-local" id="time_value" class="form-control form-control-sm w-auto" aria-label="Date and time">
+                        <select id="time_style" class="form-select form-select-sm w-auto" aria-label="How to show it">
+                            <option value="F">Day, date and time</option>
+                            <option value="f">Date and time</option>
+                            <option value="t">Only the time</option>
+                            <option value="D">Only the date</option>
+                            <option value="R">How long until then</option>
+                        </select>
+                        <button type="button" id="time_add" class="btn btn-sm btn-primary">Add Time</button>
+                    </div>
+                    <div class="form-text">Everyone in Discord sees it in their own time zone.</div>
+                </div></div>
+                <div id="card_emoji" class="collapse border rounded p-1 mb-1"></div>
+                <textarea id="card_description" class="form-control" rows="7" maxlength="4096"></textarea>
+            </div>
+            <div class="mb-3">
+                <div class="form-label">Color</div>
+                <div class="d-flex flex-wrap align-items-center gap-2"><div id="card_colors" class="d-flex flex-wrap gap-2"></div><input type="color" id="card_color" class="form-control form-control-color" value="{{accent}}" aria-label="Another color" title="Another color"></div>
+            </div>
+            <div class="mb-3">
+                <div class="d-flex justify-content-between align-items-center mb-2"><span>Buttons</span><button type="button" id="button_add" class="btn btn-sm btn-outline-primary">Add Button</button></div>
+                <div id="card_buttons"></div>
+                <div class="form-text">Each one opens a web page.</div>
+            </div>
+            <div class="mb-3">
+                <div class="d-flex justify-content-between align-items-center mb-2"><span>Details</span><button type="button" id="field_add" class="btn btn-sm btn-outline-primary">Add Detail</button></div>
+                <div id="card_fields"></div>
+                <div class="form-text">Short facts below the message, such as when and where.</div>
+            </div>
+            <div class="mb-3">
+                <label for="card_picture" class="form-label">Big picture</label>
+                <input type="file" id="card_picture" class="form-control mb-2" accept="image/png,image/jpeg,image/gif,image/webp">
+                <div id="card_picture_now" class="d-flex align-items-center gap-2 mb-2" hidden><span id="card_picture_name" class="small text-break"></span><button type="button" id="card_picture_remove" class="btn btn-sm btn-outline-danger">Remove</button></div>
+                <input type="url" id="card_image" class="form-control" placeholder="Or a link to a picture" aria-label="Link to the big picture">
+            </div>
+            <details class="mb-3">
+                <summary class="mb-2">More options</summary>
+                <div class="mb-3">
+                    <label for="card_text" class="form-label">Text above the card</label>
+                    <textarea id="card_text" class="form-control" rows="2" maxlength="1900"></textarea>
+                </div>
+                <div class="mb-3">
+                    <label for="card_url" class="form-label">Link of the title</label>
+                    <input type="url" id="card_url" class="form-control" placeholder="https://…">
+                </div>
+                <div class="mb-3">
+                    <label for="card_thumbnail" class="form-label">Small picture in the corner</label>
+                    <div class="input-group"><input type="url" id="card_thumbnail" class="form-control" placeholder="https://…"><button type="button" id="card_logo" class="btn btn-outline-light">Use Our Logo</button></div>
+                </div>
+                <div class="mb-3">
+                    <label for="card_footer" class="form-label">Small text at the bottom</label>
+                    <input id="card_footer" class="form-control" maxlength="2048" autocomplete="off">
+                </div>
+            </details>
+        </div>
+
+        <div class="col-lg-6">
+            <div class="preview-side">
+                <h5>Preview</h5>
+                <div class="discord-preview mb-3">
+                    <div id="preview_text" class="mb-1"></div>
+                    <div id="preview_body" class="discord-card">
+                        <div>
+                            <div id="preview_empty" class="text-secondary">Your card shows up here.</div>
+                            <div id="preview_title" class="discord-title"></div>
+                            <div id="preview_description"></div>
+                            <div id="preview_fields"></div>
+                        </div>
+                        <div id="preview_thumbnail"></div>
+                        <div id="preview_image" class="wide"></div>
+                        <div id="preview_footer" class="wide discord-footer"></div>
+                    </div>
+                    <div id="preview_buttons"></div>
+                </div>
+                <h6>Tips</h6>
+                <ul id="card_advice" class="small" aria-live="polite"></ul>
+
+                <div class="border rounded p-3">
+                    <div id="places_problem" class="alert alert-warning py-2" role="alert" hidden></div>
+                    <div id="announce_editing" class="mb-3" hidden><div id="announce_editing_text" class="mb-2"></div><button type="button" id="editing_stop" class="btn btn-sm btn-outline-light">Stop Editing</button></div>
+                    <div id="announce_where" class="row g-3 mb-3">
+                        <div class="col-sm-7">
+                            <label for="announce_channel" class="form-label">Channel</label>
+                            <select id="announce_channel" class="form-select" disabled><option value="">Loading…</option></select>
+                        </div>
+                        <div class="col-sm-5">
+                            <label for="announce_ping" class="form-label">Notify</label>
+                            <select id="announce_ping" class="form-select"><option value="">Nobody</option></select>
+                        </div>
+                        <div id="announce_ping_help" class="col-12 form-text" hidden>The bot isn't allowed to notify everyone in this channel. That is a permission in Discord.</div>
+                        <div class="col-12">
+                            <div class="form-label">When</div>
+                            <div class="form-check form-check-inline"><input type="radio" class="form-check-input" name="when" id="when_now" checked><label class="form-check-label" for="when_now">Now</label></div>
+                            <div class="form-check form-check-inline"><input type="radio" class="form-check-input" name="when" id="when_later"><label class="form-check-label" for="when_later">Later</label></div>
+                            <div id="announce_time_box" class="mt-2" hidden>
+                                <input type="datetime-local" id="announce_time" class="form-control w-auto" aria-label="When to send it">
+                                <div class="form-text">In your time zone, <span id="time_zone"></span>. You can close this page, because the site sends it.</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div id="announce_problem" class="alert alert-danger py-2" role="alert" hidden></div>
+                    <div id="announce_done" class="alert alert-success py-2" role="status" hidden></div>
+                    <button type="submit" id="announce_send" class="btn btn-primary" disabled>Send</button>
+                </div>
+            </div>
+        </div>
+    </div>
+    </form>
+
+    <div id="sent_problem" class="alert alert-danger py-2 mt-5" role="alert" hidden></div>
+    <div id="scheduled_box" hidden>
+        <h5 class="mt-5">Scheduled</h5>
+        <div id="scheduled_list" class="list-group"></div>
+    </div>
+    <h5 class="mt-5">Sent</h5>
+    <div id="sent_list" class="list-group"></div>
+
+    {{#if isAdmin}}
+    <h5 class="mt-5 mb-1">Who Else Can Use This Page</h5>
+    <p class="text-body-secondary">Admins always can. Anyone you add here can post in every channel the bot can, at every event, until you remove them. They get no other rights.</p>
+    <div id="access_problem" class="alert alert-danger py-2" role="alert" hidden></div>
+    <div class="row g-4">
+        <div class="col-md-6"><h6>Has access</h6><div id="access_list"></div></div>
+        <div class="col-md-6">
+            <label for="access_search" class="form-label">Add someone</label>
+            <input type="search" id="access_search" class="form-control mb-2" placeholder="Name or Steam ID" autocomplete="off">
+            <div id="access_found"></div>
+        </div>
+    </div>
+    {{/if}}
+</div>
+<script>document.addEventListener('DOMContentLoaded', () => manageAnnouncements({{{announceJSON}}}));</script>

@@ -1,0 +1,68 @@
+<script src="/js/people.js"></script>
+<script src="/js/send.js"></script>
+<div class="container py-3" style="max-width: 960px;">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
+        <h3 class="mb-0">Event Policy</h3>
+        <div class="d-flex gap-2">
+            <a class="btn btn-sm btn-outline-primary" href="/admin/waiver">Change the Waiver</a>
+            {{#if published}}<a class="btn btn-sm btn-outline-primary" href="/policy">View Page</a>{{/if}}
+        </div>
+    </div>
+    <p class="text-body-secondary">People have to agree to this before they can buy a ticket. Anyone else with a ticket is asked to agree on the site, and Check-In shows who hasn't. The page also links to {{#if hasWaiver}}<a href="/waiver.pdf" target="_blank">our waiver</a>{{else}}the waiver{{/if}}, which anyone under 18 has to bring signed by a legal guardian.</p>
+    {{#unless hasWaiver}}<div class="alert alert-warning">There is no waiver for people under 18 yet, and they can't be checked in without one. <a class="alert-link" href="/admin/waiver">Upload yours</a></div>{{/unless}}
+    {{#equal notYet 'draft'}}
+    <div class="alert alert-warning">This is only a draft to start from, and visitors can't see it. Fill in the parts in [BRACKETS], and have a lawyer check it before you rely on it as a waiver.</div>
+    {{/equal}}
+    {{#equal notYet 'earlier'}}
+    <div class="alert alert-warning">This event has no policy yet. This is the text from an earlier one. Check it, then save it to use it here.</div>
+    {{/equal}}
+
+    <form id="policy_form" class="mb-4">
+        <label for="policy_text" class="form-label">Text</label>
+        <textarea id="policy_text" class="form-control" rows="22" maxlength="{{MAX_LENGTH}}">{{text}}</textarea>
+        <div class="form-text mb-3">Start a line with # to make it a heading. Leave everything empty to have no policy.</div>
+        {{#if published}}
+        <div class="form-check mb-3">
+            <input type="checkbox" id="policy_again" class="form-check-input">
+            <label for="policy_again" class="form-check-label">Everyone has to agree again</label>
+            <div class="form-text">Check this for real changes. Leave it off when you only fix a typo.</div>
+        </div>
+        {{/if}}
+        <div id="policy_problem" class="alert alert-danger py-2" role="alert" hidden></div>
+        <button type="submit" class="btn btn-primary">{{#if published}}Save{{else}}Save and Publish{{/if}}</button>
+    </form>
+
+    {{#if versions}}
+    <h4>Who Agreed</h4>
+    <p class="text-body-secondary">{{holdersAgreed}} of {{holders}} {{#equal holders 1}}person{{else}}people{{/equal}} with a ticket agreed.</p>
+    {{#if people}}
+    <div class="table-responsive border rounded mb-4" style="max-height: 24rem;">
+        <table class="table align-middle mb-0">
+            <thead><tr><th>Name</th><th>Agreed</th><th>How</th><th>Version</th></tr></thead>
+            <tbody>
+                {{#each people}}
+                <tr><td class="text-break">{{this.name}}</td><td class="text-nowrap"><time datetime="{{isoDate this.date}}"></time></td><td class="text-break">{{#if this.asked}}Out loud at check-in, to {{this.asked}}{{else}}On the site{{/if}}</td><td>{{this.version}}{{#if this.old}} <span class="badge text-bg-secondary">Replaced</span>{{/if}}</td></tr>
+                {{/each}}
+            </tbody>
+        </table>
+    </div>
+    {{/if}}
+    <h4>Versions</h4>
+    {{#each versions}}
+    <details class="border rounded p-2 mb-2">
+        <summary>Version {{this.number}} · <time datetime="{{isoDate this.date}}"></time></summary>
+        <div class="mt-2" style="white-space: pre-line; overflow-wrap: anywhere;">{{#if this.text}}{{this.text}}{{else}}No policy{{/if}}</div>
+    </details>
+    {{/each}}
+    {{/if}}
+</div>
+<script>
+    document.getElementById('policy_form').addEventListener('submit', async (event) => {
+        event.preventDefault();
+        const text = document.getElementById('policy_text').value;
+        if (!text.trim() && !window.confirm('Save without any text? This event will have no policy.')) return;
+        const { reply, error } = await sendJSON('/api/admin/policy', { text, ask_again: Boolean(document.getElementById('policy_again')?.checked) });
+        showMessage('policy_problem', error);
+        if (reply) window.location.reload();
+    });
+</script>

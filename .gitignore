@@ -1,0 +1,17 @@
+.*
+.env
+!.gitignore
+!.env.example
+!.dockerignore
+!.github
+database.sqlite*
+node_modules
+sessions
+webapp/static/images/news
+webapp/static/images/sponsors
+/gallery
+/waivers
+/backups
+/test_results
+/personal
+setup-code.txt

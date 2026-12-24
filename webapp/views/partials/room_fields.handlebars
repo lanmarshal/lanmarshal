@@ -1,0 +1,13 @@
+{{!-- Name, description and note. Pass the room or template as "room" (or nothing for a new one), and an "id" to keep field ids unique. --}}
+<div class="col-md-6">
+    <label for="{{id}}_name" class="form-label">Name</label>
+    <input type="text" id="{{id}}_name" name="room_name" class="form-control" value="{{room.name}}" maxlength="255" required>
+</div>
+<div class="col-md-6">
+    <label for="{{id}}_desc" class="form-label">Description</label>
+    <input type="text" id="{{id}}_desc" name="room_desc" class="form-control" value="{{room.description}}" maxlength="255">
+</div>
+<div class="col-12 order-last">
+    <label for="{{id}}_note" class="form-label">Note</label>
+    <textarea id="{{id}}_note" name="room_note" class="form-control" rows="2">{{room.notes}}</textarea>
+</div>

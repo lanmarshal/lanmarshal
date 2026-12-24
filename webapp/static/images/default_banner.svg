@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1170 230" width="1170" height="230">
+  <!-- Behind the company's name when a sponsor has no banner. lib/identity.js puts the group's shape in it. -->
+  <defs>
+    <linearGradient id="fade" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#4a4a4a"/>
+      <stop offset="1" stop-color="#1b1b1b"/>
+    </linearGradient>
+  </defs>
+  <rect width="1170" height="230" fill="url(#fade)"/>
+  <g transform="translate(1040 115)" fill="#ffffff" opacity="0.08">
+    <path transform="scale(1.5625)" d="SIGN"/>
+  </g>
+  <rect x="4" y="4" width="1162" height="222" fill="none" stroke="#ffffff" stroke-opacity="0.35" stroke-width="4"/>
+</svg>

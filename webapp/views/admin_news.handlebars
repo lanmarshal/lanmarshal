@@ -1,0 +1,183 @@
+<link type="text/css" rel="stylesheet" href="/jodit/es2021/jodit.min.css" />
+<script type="text/javascript" src="/jodit/es2021/jodit.min.js"></script>
+<!-- Font awesome is not required provided you change the icon options -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/js/solid.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/js/fontawesome.min.js"></script>
+<!-- end FA -->
+
+<div id="news_list" class="container mb-4">
+    <h3>Manage Articles</h3>
+    <div class="table-responsive border rounded">
+        <table class="table table-hover align-middle mb-0">
+            <thead class="table-active">
+                <tr>
+                    <th>Title</th>
+                    <th>Display Start</th>
+                    <th>Display End</th>
+                    <th>Visible</th>
+                    <th class="text-end">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+            {{#each newsItemsOnDisplay}}
+                <tr>
+                    <td class="fw-semibold">{{{this.title}}}</td>
+                    <td class="text-nowrap"><time datetime="{{isoDate this.date_start}}"></time></td>
+                    <td class="text-nowrap"><time datetime="{{isoDate this.date_stop}}"></time></td>
+                    <td>
+                        {{#if this.visible}}
+                        <span class="badge text-bg-success">Yes</span>
+                        {{else}}
+                        <span class="badge text-bg-secondary">No</span>
+                        {{/if}}
+                    </td>
+                    <td class="text-end text-nowrap">
+                        <button type="button" class="btn btn-sm btn-outline-primary" onclick="editArticle({{this.id}})">Edit</button>
+                        <button type="button" class="btn btn-sm btn-outline-danger" onclick="deleteArticle({{this.id}})">Delete</button>
+                    </td>
+                </tr>
+            {{else}}
+                <tr>
+                    <td colspan="5" class="text-center text-body-secondary py-4">No articles yet</td>
+                </tr>
+            {{/each}}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<div id="new_article" class="container">
+    <h3 id="news_form_heading">Add Article</h3>
+    <textarea id="news_editor" name="news_editor"></textarea>
+
+    <div class="form-group">
+        <label for="news_item_title" class="col-md-2">
+            <h4>Title:</h4>
+        </label>
+        <div class="col-md-9">
+            <input type="text" id="news_item_title" name="news_item_title" class="form-control" value="">
+            <p class="help-block"></p>
+        </div>
+    </div>
+
+    <div class="form-group">
+		<label for="news_item_date_start" class="col-md-2">
+			<h4>Display Start:</h4>
+		</label>
+		<div class="col-md-9">
+			<input type="datetime-local" class="form-control" id="news_item_date_start" name="news_item_date_start">
+			<p class="help-block"></p>
+		</div>
+	</div>
+
+    <div class="form-group">
+		<label for="news_item_date_end" class="col-md-2">
+			<h4>Display End:</h4>
+		</label>
+		<div class="col-md-9">
+			<input type="datetime-local" class="form-control" id="news_item_date_end" name="news_item_date_end">
+			<p class="help-block"></p>
+		</div>
+	</div>
+
+
+    <div class="form-group">
+        <label for="news_item_visible" class="col-md-2">
+            <h4>Visible:</h4>
+        </label>
+        <div class="col-md-9">
+        <select class="form-control" id="news_item_visible" name="news_item_visible">
+            <option value="0">No</option>
+            <option value="1" selected>Yes</option>
+        </select>
+            <p class="help-block">
+            </p>
+        </div>
+    </div>
+    <button onclick="saveNews();">Save</button>
+    <button id="cancel_edit" onclick="window.location = '/admin/news';" style="display:none;">Cancel Edit</button>
+</div>
+
+<style>
+    /* Match Jodit's dark theme to the site */
+    :root {
+        --jd-dark-background-color: var(--bs-body-bg);
+        --jd-dark-toolbar-color: var(--bs-tertiary-bg);
+        --jd-dark-text-color: var(--bs-body-color);
+        --jd-dark-icon-color: var(--bs-body-color);
+    }
+
+    /* Boxes in the link, image and search pop-ups stay white in the dark theme */
+    .jodit .jodit-ui-input__wrapper,
+    .jodit .jodit-ui-input__input,
+    .jodit .jodit-ui-text-area__wrapper,
+    .jodit .jodit-ui-text-area__input,
+    .jodit .jodit-ui-select__wrapper,
+    .jodit .jodit-ui-select__input,
+    .jodit .jodit-input,
+    .jodit .jodit-select {
+        background-color: var(--bs-tertiary-bg) !important;
+        color: var(--bs-body-color) !important;
+    }
+</style>
+
+<script>
+    const editor = Jodit.make("#news_editor", {
+        theme: "dark",
+        readonly: false,
+        width: 'auto',
+        height: 'auto',
+        minHeight: 500,
+        uploader: {
+            url: '/api/news/images',
+            imagesExtensions: ['png', 'jpg', 'jpeg', 'gif', 'webp']
+        }
+    });
+
+    const newsItems = {{{newsItemsJSON}}};
+    var editingID = null;
+
+    function editArticle(id) {
+        const article = newsItems.find((item) => item.id == id);
+        editingID = article.id;
+        editor.value = article.article || "";
+        document.getElementById("news_item_title").value = article.title || "";
+        setDateInput(document.getElementById("news_item_date_start"), article.date_start);
+        setDateInput(document.getElementById("news_item_date_end"), article.date_stop);
+        document.getElementById("news_item_visible").value = article.visible ? "1" : "0";
+        document.getElementById("news_form_heading").textContent = "Edit Article";
+        document.getElementById("cancel_edit").style.display = "";
+        document.getElementById("new_article").scrollIntoView();
+    }
+
+    function deleteArticle(id) {
+        if (window.confirm("Delete this article?")) {
+            sendNews({ action: "deleteNews", id: id }, "/admin/news");
+        }
+    }
+
+    function saveNews() {
+        sendNews({
+            action: editingID ? "editNews" : "addNews",
+            id: editingID,
+            article: editor.value,
+            title: document.getElementById("news_item_title").value,
+            date_start: getDateInput(document.getElementById("news_item_date_start")),
+            date_stop: getDateInput(document.getElementById("news_item_date_end")),
+            visible: document.getElementById("news_item_visible").value,
+        }, "/");
+    }
+
+    function sendNews(data, nextPage) {
+        const xhr = new XMLHttpRequest();
+        xhr.open('post', '/api/news', false);
+        xhr.setRequestHeader("Content-Type", "application/json;charset=UTF-8");
+        xhr.send(JSON.stringify(data));
+        if (xhr.status === 200) {
+            window.location = nextPage;
+        } else {
+            throw new Error('Request failed: ' + xhr.statusText);
+        }
+    }
+
+</script>

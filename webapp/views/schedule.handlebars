@@ -1,0 +1,30 @@
+<link rel="stylesheet" type="text/css" href="/css/schedule.css">
+<script src="/js/send.js"></script>
+<script src="/js/schedule.js"></script>
+
+<div class="container py-3" style="max-width: 960px;">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+        <div>
+            <h2 class="mb-0">Schedule</h2>
+            <div id="schedule_zone" class="small text-body-secondary" hidden></div>
+        </div>
+        {{#if isStaff}}<a class="btn btn-outline-primary" href="/admin/schedule">Edit Schedule{{#if scheduleWaiting}} <span class="badge text-bg-warning">{{scheduleWaiting}} to approve</span>{{/if}}</a>{{/if}}
+        {{#if canSuggest}}<button type="button" id="schedule_add" class="btn btn-primary">Suggest Something</button>{{/if}}
+        {{#if needsTicket}}<a class="btn btn-outline-light" href="/store">Get a Ticket to Suggest Something</a>{{/if}}
+        {{#if mustLogIn}}<a class="btn btn-outline-light" href="/auth/steam">Log In to Suggest Something</a>{{/if}}
+    </div>
+    <div id="schedule_next" class="alert alert-warning py-2" hidden></div>
+    <div id="schedule_problem" class="alert alert-danger py-2" role="alert" hidden></div>
+    <section id="schedule_waiting" class="mb-4" hidden>
+        <h3 class="h5">Your Suggestions</h3>
+        <p class="small text-body-secondary mb-0">Waiting for staff. Only you and staff can see these.</p>
+        <ol class="list-unstyled mb-0"></ol>
+    </section>
+    <div id="schedule_filters" class="d-flex flex-wrap gap-2 mb-3" role="group" aria-label="Show" hidden></div>
+    <div id="schedule_list"></div>
+    <p id="schedule_none" class="text-body-secondary" hidden>The schedule isn't out yet. Check back soon!</p>
+</div>
+
+{{#if canSuggest}}{{> schedule_dialog kinds=kinds}}{{/if}}
+
+<script>document.addEventListener('DOMContentLoaded', () => showSchedule({{{scheduleJSON}}}));</script>

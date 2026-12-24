@@ -1,0 +1,46 @@
+<script src="/js/people.js"></script>
+<script src="/js/send.js"></script>
+<script src="/js/tournaments.js"></script>
+
+<div class="container py-3">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-3">
+        <div>
+            <h3 class="mb-0">Tournament Manager</h3>
+            <div class="text-body-secondary">{{gatheringName}}</div>
+        </div>
+        <button type="button" id="tournament_add" class="btn btn-primary">Add Tournament</button>
+    </div>
+    {{#if tournaments}}
+    <div class="table-responsive border rounded">
+        <table class="table table-hover align-middle mb-0">
+            <thead><tr><th>Name</th><th>Starts</th><th>Format</th><th class="text-end">Teams</th><th>Status</th><th class="text-end">Actions</th></tr></thead>
+            <tbody>
+                {{#each tournaments}}
+                <tr>
+                    <td class="text-break"><span class="fw-semibold">{{this.name}}</span>{{#unless this.visible}} <span class="badge text-bg-secondary">Hidden</span>{{/unless}}<div class="small text-body-secondary">{{this.game}}</div>
+                        {{#if this.run}}<div class="small">{{#if this.unofficial}}Unofficial{{else}}Official{{/if}}, run by {{this.run.name}}</div>{{/if}}
+                        {{#if this.sponsor}}<div class="small">Sponsored by {{this.sponsor.company}}</div>{{/if}}
+                        {{#if this.run.askedBy}}<span class="badge text-bg-info">An admin has to sign off</span>{{/if}}</td>
+                    <td class="text-nowrap"><time datetime="{{isoDate this.date_start}}"></time></td>
+                    <td>{{this.kind}}, {{#if this.solo}}solo{{else}}{{this.team_size}} per team{{/if}}</td>
+                    <td class="text-end">{{this.teams}}{{#if this.max_teams}} of {{this.max_teams}}{{/if}}</td>
+                    <td class="text-break">{{#if this.run}}{{#unless this.run.approved}}<span class="badge text-bg-warning">Waiting for approval</span>{{/unless}}{{#if this.run.approved}}{{this.status}}{{/if}}{{else}}{{this.status}}{{/if}}{{#if this.winner}}<div class="small">🏆 {{this.winner}}</div>{{/if}}{{#if this.reported}}<div><span class="badge text-bg-warning">{{this.reported}} {{#equal this.reported 1}}score{{else}}scores{{/equal}} to check</span></div>{{/if}}</td>
+                    <td class="text-end"><a class="btn btn-sm btn-outline-primary" href="/admin/tournaments/{{this.id}}" aria-label="Manage {{this.name}}">Manage</a></td>
+                </tr>
+                {{/each}}
+            </tbody>
+        </table>
+    </div>
+    {{else}}
+    <p class="text-body-secondary">No tournaments yet. Add the first one!</p>
+    {{/if}}
+</div>
+
+{{> tournament_dialog kinds=kinds units=units voters=voters sponsors=sponsors MAX_PER_TEAM=MAX_PER_TEAM MAX_TRIES=MAX_TRIES staff=true}}
+
+<script>
+    document.addEventListener('DOMContentLoaded', () => {
+        const open = tournamentForm(({ id }) => { window.location = `/admin/tournaments/${id}`; });
+        document.getElementById('tournament_add').addEventListener('click', () => open({ date_start: {{{startJSON}}} }));
+    });
+</script>

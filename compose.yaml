@@ -1,0 +1,31 @@
+# LAN Marshal with HTTPS. Put your domain in a file called .env next to this one: DOMAIN=lan.example.com
+# Other settings and keys can go in there too.
+# docs/install.md explains it step by step.
+name: lanmarshal
+services:
+  site:
+    image: ghcr.io/lanmarshal/lanmarshal:1
+    restart: unless-stopped
+    init: true
+    env_file: .env
+    environment:
+      HTTPS_DOMAIN: ${DOMAIN:?Put DOMAIN=your.domain in the file .env}
+      TZ: ${TZ:-America/New_York}
+    volumes:
+      - data:/data
+  # Gets a certificate by itself, and is the only part that the internet can reach.
+  https:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    command: caddy reverse-proxy --from ${DOMAIN} --to site:8085
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    volumes:
+      - certificates:/data
+    depends_on:
+      - site
+volumes:
+  data: # everything worth keeping: the database, keys, pictures, waivers and backups
+  certificates:

@@ -1,0 +1,28 @@
+/* Makes the page look like an old monitor: scan lines, dark corners, a bright band that slowly rolls down, and glowing text.
+   Nothing flickers, because that can make people ill. */
+.crt::before,
+.crt::after {
+    content: "";
+    position: fixed; /* covers the window, also after scrolling */
+    inset: 0;
+    z-index: 2000;
+    pointer-events: none;
+}
+.crt::before {
+    background:
+        radial-gradient(ellipse at center, transparent 55%, rgb(0 0 0 / 55%) 100%),
+        repeating-linear-gradient(to bottom, rgb(0 0 0 / 28%) 0 1px, transparent 1px 3px);
+}
+.crt::after {
+    background: linear-gradient(to bottom, transparent, rgb(190 255 215 / 5%) 45%, rgb(190 255 215 / 9%) 50%, transparent 52%) 0 -100vh / 100% 100vh no-repeat;
+    animation: crt-roll 7s linear infinite;
+}
+.crt {
+    text-shadow: 0 0 5px rgb(150 255 190 / 45%), 1px 0 1px rgb(255 60 60 / 25%), -1px 0 1px rgb(60 120 255 / 25%);
+}
+@keyframes crt-roll {
+    to { background-position: 0 100vh; }
+}
+@media (prefers-reduced-motion: reduce) {
+    .crt::after { animation: none; }
+}

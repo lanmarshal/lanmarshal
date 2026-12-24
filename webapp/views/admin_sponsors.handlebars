@@ -1,0 +1,139 @@
+{{!-- Ad blockers hide parts of a page with names like "sponsor_link", so the names here start with "outreach". --}}
+<script src="/js/people.js"></script>
+<script src="/js/sponsors.js"></script>
+<style>
+    .status-dot {
+        display: inline-block;
+        width: 0.7em;
+        height: 0.7em;
+        border-radius: 50%;
+    }
+    #outreach_table th button {
+        color: inherit;
+        font-weight: inherit;
+        text-align: left;
+    }
+    #outreach_table tbody tr {
+        cursor: pointer;
+    }
+    #outreach_table td:first-child {
+        min-width: 14rem;
+    }
+    .outreach-image {
+        max-width: 120px;
+        max-height: 40px;
+    }
+    .latest-note {
+        display: -webkit-box;
+        -webkit-box-orient: vertical;
+        -webkit-line-clamp: 2;
+        overflow: hidden;
+        max-width: 20rem;
+    }
+    .note-text {
+        white-space: pre-wrap;
+        overflow-wrap: anywhere;
+    }
+</style>
+
+<div class="container-fluid px-4 py-3">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-3">
+        <div>
+            <h3 class="mb-0">Sponsorship Manager</h3>
+            <div class="text-body-secondary">{{gatheringName}}</div>
+        </div>
+        <button type="button" id="outreach_add" class="btn btn-primary">Add Company</button>
+    </div>
+
+    <div class="d-flex flex-wrap gap-2 mb-2">
+        <input type="search" id="outreach_search" class="form-control" style="max-width: 24rem;" placeholder="Company, contact, email or latest note" aria-label="Company, contact, email or latest note" autocomplete="off">
+        <select id="outreach_who" class="form-select w-auto" aria-label="Assigned to"></select>
+        <select id="outreach_past" class="form-select w-auto" aria-label="Earlier events">
+            <option value="">Any history</option>
+            <option value="yes">Said yes before</option>
+            <option value="new">Never contacted before</option>
+        </select>
+    </div>
+    <div id="outreach_filters" class="d-flex flex-wrap gap-2 mb-3" role="group" aria-label="Status"></div>
+    <div id="outreach_problem" class="alert alert-danger py-2" role="alert" hidden></div>
+    <div role="status"><div id="outreach_saved" class="alert alert-success py-2" hidden></div></div>
+
+    <div class="table-responsive">
+        <table class="table table-hover align-middle" id="outreach_table">
+            <thead><tr></tr></thead>
+            <tbody></tbody>
+        </table>
+    </div>
+    <p id="outreach_none" class="text-body-secondary" hidden>No companies match.</p>
+</div>
+
+<div class="modal fade" id="outreach_dialog" style="--bs-modal-width: min(1100px, 94vw);" tabindex="-1" aria-labelledby="outreach_title" aria-hidden="true">
+  <div class="modal-dialog">
+    <form class="modal-content" id="outreach_form">
+      <div class="modal-header">
+        <h5 class="modal-title text-break" id="outreach_title"></h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+        <input type="hidden" name="save_item_id">
+        <div class="row g-4">
+          <div class="col-lg-6">
+            <h6>Progress for {{gatheringName}}</h6>
+            <div id="outreach_status" class="d-flex flex-wrap gap-2 mb-3" role="group" aria-label="Status"></div>
+            <label for="outreach_assigned" class="form-label">Assigned to</label>
+            <div class="input-group mb-3">
+              <select id="outreach_assigned" name="save_item_assigned_to" class="form-select"></select>
+              <button type="button" id="outreach_mine" class="btn btn-outline-primary">Me</button>
+            </div>
+            <label for="outreach_note" class="form-label">Add a note</label>
+            <textarea id="outreach_note" name="save_item_newnote" class="form-control" rows="3" placeholder="Who you spoke to, what they said, what happens next"></textarea>
+            <div id="outreach_forgot" class="form-text text-warning" hidden>They are still marked Not Contacted. Did you get in touch? Change it above.</div>
+            <div id="outreach_history" class="mt-3"></div>
+          </div>
+          <div class="col-lg-6">
+            <h6>Company</h6>
+            <div class="row g-3">
+              <div class="col-12">
+                <label for="outreach_company" class="form-label">Name</label>
+                <input type="text" id="outreach_company" name="save_item_company" class="form-control" maxlength="255" autocomplete="off" required>
+                <div id="outreach_same" class="form-text text-warning" hidden></div>
+              </div>
+              <div class="col-md-6">
+                <label for="outreach_contact" class="form-label">Contact person</label>
+                <input type="text" id="outreach_contact" name="save_item_contact" class="form-control" maxlength="255" autocomplete="off">
+              </div>
+              <div class="col-md-6">
+                <label for="outreach_email" class="form-label">Email <a id="outreach_email_open" class="small ms-1" hidden>Write</a></label>
+                <input type="text" id="outreach_email" name="save_item_email" class="form-control" maxlength="255" autocomplete="off">
+              </div>
+              <div class="col-12">
+                <label for="outreach_link" class="form-label">Website <a id="outreach_link_open" class="small ms-1" target="_blank" rel="noopener" hidden>Open</a></label>
+                <input type="text" id="outreach_link" name="save_item_link" class="form-control" maxlength="255" autocomplete="off">
+              </div>
+              <div class="col-md-6">
+                <label for="outreach_banner" class="form-label">Banner</label>
+                <input type="file" id="outreach_banner" name="save_item_banner_file" class="form-control" accept="image/png,image/jpeg,image/gif,image/webp">
+                <img class="img-fluid rounded mt-2" alt="" hidden>
+              </div>
+              <div class="col-md-6">
+                <label for="outreach_button" class="form-label">Button</label>
+                <input type="file" id="outreach_button" name="save_item_button_file" class="form-control" accept="image/png,image/jpeg,image/gif,image/webp">
+                <img class="img-fluid rounded mt-2" alt="" hidden>
+              </div>
+              <div class="col-12 form-text">The banner is shown on the Our Sponsors page once they say yes. Without one, their name is shown on a default banner. The usual size is 1170 × 230.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <div id="outreach_form_problem" class="alert alert-danger py-2 mb-0 me-auto" role="alert" hidden></div>
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+        <button type="submit" class="btn btn-primary">Save</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script>
+    const sponsorManager = createSponsorManager({{{ managerJSON }}});
+</script>

@@ -1,0 +1,332 @@
+<link rel="stylesheet" type="text/css" href="/css/seating_chart.css" />
+<script type='text/javascript' src='/js/people.js'></script>
+<script type='text/javascript' src='/js/send.js'></script>
+<script type='text/javascript' src='/js/computer_card.js'></script>
+<link rel="stylesheet" href="/css/computers.css">
+<script type='text/javascript' src='/js/seat_dialog.js'></script>
+<script type='text/javascript' src='/js/ticket_transfer.js'></script>
+<script type='text/javascript' src='/js/seat_reserve.js'></script>
+<script type='text/javascript' src='/js/seat_counts.js'></script>
+{{#if managing}}
+<script type='text/javascript' src='/js/admin_forms.js'></script>
+<script type='text/javascript' src='/js/room_manager.js'></script>
+{{/if}}
+<div id="main_container"{{#unless managing}} class="seat-view"{{/unless}}>
+{{#if managing}}
+{{> room_manager}}
+{{> seat_tools real=(not editing)}}
+{{/if}}
+
+{{#if editing}}
+<div class="overflow-x-auto pb-3"><div id="edit_room_grid"></div></div>
+{{/if}}
+
+<div>
+{{#each activeRooms}}
+{{#dataValues}}
+<div>
+<div id="seat_grid_tip_{{this.id}}" name="seat_grid_tip_{{this.id}}" style="text-align: center;">&nbsp;</div>
+<div id="current_room_{{this.id}}" name="current_room_{{this.id}}">
+    <div class="seat-chart">
+        <div class="seat-chart-name">{{#if @root.managing}}Room: {{/if}}{{this.name}}</div>
+        <div id="seat_grid_{{this.id}}" name="seat_grid_{{this.id}}" class="seat-room"></div>
+        <div class="d-flex justify-content-between align-items-start gap-3">
+            <div>
+                <div class="text-body-secondary small" data-seat-count="{{this.id}}"></div>
+                {{#unless @root.managing}}
+                <div class="seat-legend small">
+                    <span><span class="seat-swatch sittable"></span> Open</span>
+                    <span><span class="seat-swatch taken"><i class="fa-solid fa-user" aria-hidden="true"></i></span> Taken</span>
+                    <span><span class="seat-swatch sittable reserved"></span> Needs a password</span>
+                    <span><span class="seat-swatch staff"></span> Staff</span>
+                    {{#if @root.session.siteUID}}<span><span class="seat-swatch taken mine"></span> You</span>{{/if}}
+                </div>
+                {{/unless}}
+            </div>
+            {{#if @root.session.isStaff}}
+            <button type="button" class="reserve-start btn btn-sm btn-outline-warning text-nowrap">Reserve Seats</button>
+            {{/if}}
+        </div>
+    </div>
+    <hr>
+</div>
+</div>
+{{/dataValues}}
+{{/each}}
+</div>
+
+{{#if session.isStaff}}
+<!-- Shown while staff select seats to reserve together. Used by seat_reserve.js -->
+<form id="reserveBar" class="position-sticky bottom-0 bg-body-tertiary border-top shadow p-3" style="z-index: 1020;" hidden>
+  <div class="container">
+    <div class="reserve-problem alert alert-danger py-2" role="alert" hidden></div>
+    <div role="status"><strong class="reserve-count"></strong> <span class="reserve-note text-warning"></span></div>
+    <div class="row g-2 align-items-end mt-0">
+      <div class="col-sm-6 col-lg-3">
+        <label for="reserveBarPassword" class="form-label mb-1">Password</label>
+        <input type="text" id="reserveBarPassword" class="form-control" maxlength="100" autocomplete="off" required>
+      </div>
+      <div class="col-sm-6 col-lg-3">
+        <label for="reserveBarExpires" class="form-label mb-1">Needed until</label>
+        <input type="datetime-local" id="reserveBarExpires" class="form-control" required>
+      </div>
+      <div class="col-lg-6 d-flex flex-wrap gap-2">
+        <button type="submit" class="btn btn-warning reserve-save">Reserve</button>
+        <button type="button" class="btn btn-outline-danger reserve-remove">Remove Passwords</button>
+        <button type="button" class="btn btn-secondary reserve-cancel">Cancel</button>
+      </div>
+    </div>
+  </div>
+</form>
+{{/if}}
+
+<!-- Shown while staff choose a new seat for someone -->
+<div id="seatMoveBanner" class="alert alert-primary position-fixed bottom-0 start-50 translate-middle-x mb-3 shadow" style="z-index: 1030;" role="status" hidden>
+  <span class="move-text me-3"></span>
+  <button type="button" class="btn btn-sm btn-outline-primary move-cancel">Cancel</button>
+</div>
+
+<!-- Opened by clicking a seat, and filled in by seat_dialog.js -->
+<div class="modal fade" id="seatDialog" tabindex="-1" aria-labelledby="seatDialogTitle" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" id="seatDialogTitle"></h5>
+        <span class="seat-badge badge ms-2"></span>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+        <div class="seat-problem alert alert-danger py-2" role="alert" hidden></div>
+        <div class="seat-body"></div>
+        <div class="seat-staff"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Opened by Transfer Ticket in the seat dialog. Used by ticket_transfer.js -->
+<div class="modal fade" id="transferDialog" tabindex="-1" aria-labelledby="transferDialogTitle" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" id="transferDialogTitle"></h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+        <p>From <strong class="transfer-holder"></strong> to:</p>
+        <div class="transfer-problem alert alert-danger py-2" role="alert" hidden></div>
+        <input type="search" id="transferSearch" class="form-control mb-2" placeholder="Steam name or ID" aria-label="Steam name or ID" maxlength="100" autocomplete="off">
+        <div class="transfer-results"></div>
+        <p class="small text-body-secondary mt-2 mb-0">People appear here once they have logged in to the site.</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+    $(document).ready(function () {
+
+    let stopSeatTip = () => {}; // stops the countdown shown by showSeatTip
+    var activeRoomSeats = {{{ activeRoomSeats }}};
+    var activeRoomSeatUsers = {{{ activeRoomSeatUsers }}};
+    {{#if session.myTickets}}
+    var myTickets = {{{ session.myTickets }}};
+    {{else}}
+    var myTickets = [];
+    {{/if}}
+
+    {{#if session.isStaff}}
+    var isStaff = {{{ session.isStaff }}};
+    {{else}}
+    var isStaff = false;
+    {{/if}}
+
+    {{#if session.siteUID}}
+    var myUID = {{{ session.siteUID }}};
+    {{else}}
+    var myUID = 0;
+    {{/if}}
+
+    openSeat = createSeatDialog({
+        seats: activeRoomSeats,
+        people: activeRoomSeatUsers,
+        rooms: {{{ roomsJSON }}},
+        tickets: myTickets,
+        myUID: myUID,
+        hasStore: {{site.features.store}},
+        isStaff: isStaff,
+        onTransfer: createTicketTransfer(),
+    });
+
+    const seatReserver = createSeatReserver({ seats: activeRoomSeats, people: activeRoomSeatUsers });
+    {{#if managing}}
+    const editing = {{#if editing}}{{editing.id}}{{else}}null{{/if}}; // the template being edited, if any
+    const templateSeats = {{{ templateSeats }}};
+    const roomManager = createRoomManager(editing
+        ? { seats: templateSeats, people: [], isTemplate: true }
+        : { seats: activeRoomSeats, people: activeRoomSeatUsers, isTemplate: false });
+    {{else}}
+    const roomManager = null;
+    showSeatCounts({ seats: activeRoomSeats, people: activeRoomSeatUsers });
+    {{/if}}
+
+    let lastClicked = null; // the square marked as clicked
+    function markClicked(el) {
+        if (lastClicked) lastClicked.classList.remove('clicked');
+        lastClicked = el;
+        if (el) el.classList.add('clicked');
+    }
+
+    $('.reserve-start').on('click', () => openSeat.stopMoving());
+
+    {{#each activeRooms}}
+    var grid_{{this.dataValues.id}} = clickableGrid(Math.ceil({{this.dataValues.room_height}}/3),  Math.ceil({{this.dataValues.room_width}}/3), activeRoomSeats, activeRoomSeatUsers, {{this.dataValues.id}}, function (el, row, col, room_id, i) {
+        // While staff select seats to reserve, a click only selects.
+        if (seatReserver.isActive()) {
+            seatReserver.toggle(el, row, col, room_id);
+            return;
+        }
+
+        // While managing rooms, a click can change the seat instead of opening it.
+        if (roomManager && roomManager.tool() !== 'open' && !openSeat.isMoving()) {
+            markClicked(null);
+            roomManager.apply(el, row, col, room_id);
+            return;
+        }
+
+        openSeat(row, col, room_id);
+        markClicked(el);
+    }, function (el, row, col, room_id, i) {
+        showSeatTip(el, row, col, room_id);
+    });
+
+    document.getElementById('seat_grid_{{this.dataValues.id}}').appendChild(grid_{{this.dataValues.id}});
+    {{/each}}
+
+
+    {{#if editing}}
+    document.getElementById('edit_room_grid').appendChild(clickableGrid(
+        Math.ceil({{editing.room_height}}/3), Math.ceil({{editing.room_width}}/3), templateSeats, null, editing, roomManager.apply, () => {}));
+    {{/if}}
+
+            // The line above a chart, describing the seat under the mouse.
+            // Text is always added as plain text, so names can't contain HTML.
+            function showSeatTip(el, row, col, room_id) {
+                stopSeatTip();
+                const tip = document.getElementById(`seat_grid_tip_${room_id}`);
+                const show = (text) => { tip.textContent = `${row} x ${col} - ${text}`; };
+                const seat = findSeat(row, col, room_id, activeRoomSeats);
+                const has = (name) => el.classList.contains(name);
+
+                if (has('satstaff')) return show(`Occupied Staff Seat - ${el.getAttribute("data-handle")}`);
+                if (has('satperson')) return show(`Occupied Seat - ${el.getAttribute("data-handle")}`);
+                if (!seat || !seat.reserved) {
+                    if (has('staff')) show('Open Staff Seat');
+                    else if (has('sittable')) show('Open Seat');
+                    else tip.textContent = '\u00a0';
+                    return;
+                }
+
+                const tick = () => {
+                    const left = formatCountdown(seat.reserved_until);
+                    if (left) return show(`Reserved - password needed for ${left}`);
+                    // The password has just expired.
+                    seat.reserved = false;
+                    el.classList.remove('reserved');
+                    showSeatTip(el, row, col, room_id);
+                };
+                const timer = setInterval(tick, 1000);
+                // Also clears the text, so a stopped countdown isn't left above another chart.
+                stopSeatTip = () => { clearInterval(timer); tip.textContent = '\u00a0'; };
+                tick();
+            }
+
+            function findSeat(X, Y, room_id, activeRoomSeats) {
+                for (const activeSeat of activeRoomSeats) {
+                    if (activeSeat.room_id == room_id) {
+                        if (activeSeat.x == X) {
+                            if (activeSeat.y == Y) {
+                                return activeSeat;
+                            }
+                        }
+                    }
+                };
+                return null;
+            }
+
+            function findSeatUser(X, Y, room_id, activeRoomSeatUsers) {
+                for (const activeSeat of activeRoomSeatUsers) {
+                    if (activeSeat.room_id == room_id) {
+                        if (activeSeat.x == X) {
+                            if (activeSeat.y == Y) {
+                                return activeSeat;
+                            }
+                        }
+                    }
+                };
+                return null;
+            }
+
+            function clickableGrid(rows, cols, activeRoomSeats, activeRoomSeatUsers, room_id, callback_click, callback_hover) {
+                var i = 0;
+                var grid = document.createElement('table');
+                grid.className = 'seating_grid';
+                for (var r = 0; r < rows; ++r) {
+                    var tr = grid.appendChild(document.createElement('tr'));
+                    for (var c = 0; c < cols; ++c) {
+                        var cell = tr.appendChild(document.createElement('td'));
+                        var seatDetail = findSeat(r, c, room_id, activeRoomSeats);
+                        if (activeRoomSeatUsers){
+                            var seatDetailUser = findSeatUser(r, c, room_id, activeRoomSeatUsers);
+                        }
+                        if (seatDetail) {
+                            if (seatDetail.sittable) {
+                                cell.classList.add("sittable");
+                                if (seatDetailUser) {
+                                    cell.classList.remove("sittable");
+                                    cell.classList.add("satperson");
+                                }
+                            } else {
+                                cell.classList.add("nosit");
+                            }
+                            if (seatDetail.staff) {
+                                cell.classList.add("staff");
+                                if (seatDetailUser) {
+                                    cell.classList.remove("sittable");
+                                    cell.classList.add("satstaff");
+                                }
+                            }
+                            if (seatDetail.reserved) {
+                                cell.classList.add("reserved");
+                            }
+
+                            if (seatDetailUser) {
+                                    cell.style.backgroundImage = "url(" + seatDetailUser.user_avatar + ")";
+                                    // cell.innerHTML = seatDetailUser.user_handle
+                                    cell.setAttribute("data-handle", seatDetailUser.user_handle);
+                                    cell.setAttribute("data-siteUID", seatDetailUser.user_id);
+                                    cell.setAttribute("data-ticketUsed", seatDetailUser.ticket_id);
+                                    if (myUID && seatDetailUser.user_id == myUID) cell.classList.add("mine");
+                            }
+
+                            //cell.append.arguments;
+                        }
+                        cell.addEventListener('click', (function (el, r, c, room_id, i) {
+                            return function () {
+                                callback_click(el, r, c, room_id, i);
+                            }
+                        })(cell, r, c, room_id, i), false);
+                        cell.addEventListener('mouseover', (function (el, r, c, room_id, i) {
+                            return function () {
+                                callback_hover(el, r, c, room_id, i);
+                            }
+                        })(cell, r, c, room_id, i), false);
+                    }
+                }
+                return grid;
+            }
+
+            console.log("ready!");
+        });
+</script>
+</div>

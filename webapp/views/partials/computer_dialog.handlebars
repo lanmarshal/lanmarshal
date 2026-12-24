@@ -1,0 +1,49 @@
+<div class="modal fade" id="computer_dialog" tabindex="-1" aria-labelledby="computer_title" aria-hidden="true" data-bs-backdrop="static">
+  <div class="modal-dialog modal-lg modal-dialog-scrollable">
+    <form class="modal-content" id="computer_form">
+      <div class="modal-header">
+        <h5 class="modal-title text-break" id="computer_title"></h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+        <p class="text-body-secondary">This is just for fun. Only the name is needed, so fill in as much or as little as you like.</p>
+        <div id="computer_copy_note" class="alert alert-secondary py-2" hidden>This is what is kept with the event. Changes here don't change your computer.</div>
+        <details class="mb-3" id="steam_info">
+          <summary>Fill it in from Steam</summary>
+          <p class="form-text">On that computer, open <strong>Help &gt; System Information</strong> in Steam. Select everything there, copy it, and paste it here. This page only picks out the processor, graphics card, memory, storage, motherboard and screen. The rest is not sent or saved.</p>
+          <textarea id="steam_text" class="form-control" rows="3" aria-label="Text from Steam" autocomplete="off"></textarea>
+          <div id="steam_result" class="form-text" role="status"></div>
+        </details>
+        <div class="row g-3">
+          <div class="col-md-6"><label for="computer_name" class="form-label">Name</label><input id="computer_name" name="name" class="form-control" maxlength="60" required autocomplete="off" placeholder="Such as The Beast"></div>
+          <div class="col-6 col-md-3"><label for="computer_from" class="form-label">Since (year)</label><input type="number" id="computer_from" name="from" class="form-control" min="1970" max="2100"></div>
+          <div class="col-6 col-md-3"><label for="computer_to" class="form-label">Until (year)</label><input type="number" id="computer_to" name="to" class="form-control" min="1970" max="2100"></div>
+          <div class="col-md-6"><label for="computer_cpu" class="form-label">Processor</label><input id="computer_cpu" name="cpu" class="form-control" maxlength="100"></div>
+          <div class="col-md-6"><label for="computer_gpu" class="form-label">Graphics card</label><input id="computer_gpu" name="gpu" class="form-control" maxlength="100"></div>
+          <div class="col-md-6"><label for="computer_memory" class="form-label">Memory</label><input id="computer_memory" name="memory" class="form-control" maxlength="100"></div>
+          <div class="col-md-6"><label for="computer_storage" class="form-label">Storage</label><input id="computer_storage" name="storage" class="form-control" maxlength="200"></div>
+          <div class="col-md-6"><label for="computer_motherboard" class="form-label">Motherboard</label><input id="computer_motherboard" name="motherboard" class="form-control" maxlength="100"></div>
+          <div class="col-md-6"><label for="computer_case" class="form-label">Case</label><input id="computer_case" name="case" class="form-control" maxlength="100"></div>
+          <div class="col-md-6"><label for="computer_monitor" class="form-label">Monitor</label><input id="computer_monitor" name="monitor" class="form-control" maxlength="200"></div>
+          <div class="col-md-6"><label for="computer_peripherals" class="form-label">Keyboard, mouse and headset</label><input id="computer_peripherals" name="peripherals" class="form-control" maxlength="200"></div>
+          <div class="col-12"><label for="computer_story" class="form-label">Its story</label><textarea id="computer_story" name="story" class="form-control" rows="3" maxlength="2000" placeholder="Where it came from, what you played on it, what broke…"></textarea></div>
+          <div class="col-12">
+            <label for="computer_photos" class="form-label">Pictures, up to 5</label>
+            <div id="computer_photo_list" class="computer-photos mb-2"></div>
+            <input type="file" id="computer_photos" class="form-control" accept="image/*" multiple>
+          </div>
+          <div class="col-12" id="computer_choices">
+            <div class="form-check"><input type="checkbox" id="computer_retired" name="retired" class="form-check-input"><label for="computer_retired" class="form-check-label">Retired: I don't use it anymore</label></div>
+            <div class="form-check"><input type="checkbox" id="computer_shared" name="shared" class="form-check-input"><label for="computer_shared" class="form-check-label">Let others see this computer</label>
+              <div class="form-text">While you have a seat at an event, people who are logged in see it with its pictures when they click you on the seating chart.</div></div>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <div id="computer_problem" class="alert alert-danger py-2 w-100" role="alert" hidden></div>
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+        <button type="submit" id="computer_save" class="btn btn-primary">Save</button>
+      </div>
+    </form>
+  </div>
+</div>

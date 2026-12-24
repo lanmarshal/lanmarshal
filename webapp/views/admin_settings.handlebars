@@ -1,0 +1,215 @@
+<script src="/js/send.js"></script>
+<script src="/js/data_requests.js"></script>
+<script src="/js/bot_settings.js"></script>
+<script src="/js/site_pictures.js"></script>
+<div class="container py-3" style="max-width: 800px;">
+    <h3>Settings</h3>
+    <form data-send="/api/admin/settings">
+        <h4 class="mt-4" id="group">Your Group</h4>
+        <div class="row g-3">
+            <div class="col-sm-6">
+                <label class="form-label" for="group_name">Name</label>
+                <input type="text" class="form-control" id="group_name" name="group_name" maxlength="60" value="{{values.group_name}}" required>
+            </div>
+            <div class="col-6 col-sm-2">
+                <label class="form-label" for="accent">Color</label>
+                <input type="color" class="form-control form-control-color w-100" id="accent" name="accent" value="{{values.accent}}">
+            </div>
+            <div class="col-6 col-sm-4">
+                <label class="form-label" for="sign">Shape on the big screen</label>
+                <select class="form-select" id="sign" name="sign">{{#each signs}}<option value="{{this.name}}"{{#if this.chosen}} selected{{/if}}>{{this.label}}</option>{{/each}}</select>
+            </div>
+        </div>
+        <div class="form-text mb-3">The color is for highlights, the countdown, the big screen and cards in Discord. A dark one is made lighter on the site, so people can read it.</div>
+        <div class="row g-3">
+            <div class="col-sm-6" data-picture="logo" data-most="{{most}}">
+                <label class="form-label" for="picture_logo">Logo</label>
+                <input type="file" class="form-control" id="picture_logo" accept="image/png,image/jpeg,image/gif,image/webp">
+                <div class="form-text">For the home page and cards in Discord. Up to 1 MB, and saved right away.</div>
+                <div class="d-flex align-items-center gap-3 mt-2"><img src="{{site.logo}}" alt="Your logo" style="max-width: 70%; max-height: 80px;"{{#unless site.logo}} hidden{{/unless}}><button type="button" class="btn btn-sm btn-outline-danger" aria-label="Remove the logo"{{#unless site.logo}} hidden{{/unless}}>Remove</button></div>
+                <div class="alert alert-danger py-2 mt-2 mb-0" role="alert" hidden></div>
+            </div>
+            <div class="col-sm-6" data-picture="icon" data-most="{{most}}">
+                <label class="form-label" for="picture_icon">Icon</label>
+                <input type="file" class="form-control" id="picture_icon" accept="image/png,image/jpeg,image/gif,image/webp">
+                <div class="form-text">A square one, for the browser's tab and the top of each page.</div>
+                <div class="d-flex align-items-center gap-3 mt-2"><img src="{{site.icon}}" alt="Your icon" width="64" height="64"{{#unless site.ownIcon}} hidden{{/unless}}><button type="button" class="btn btn-sm btn-outline-danger" aria-label="Remove the icon"{{#unless site.ownIcon}} hidden{{/unless}}>Remove</button></div>
+                <div class="alert alert-danger py-2 mt-2 mb-0" role="alert" hidden></div>
+            </div>
+        </div>
+
+        <h4 class="mt-5">Contact</h4>
+        <p class="text-body-secondary">Everyone can see these on the <a href="/privacy">Privacy</a> page.</p>
+        <div class="row g-3">
+            <div class="col-sm-6">
+                <label class="form-label" for="contact_email">Email address</label>
+                <input type="email" class="form-control" id="contact_email" name="contact_email" maxlength="100" value="{{values.contact_email}}" required>
+            </div>
+            <div class="col-sm-6">
+                <label class="form-label" for="contact_channel">Channel in your Discord server</label>
+                <input type="text" class="form-control" id="contact_channel" name="contact_channel" maxlength="100" value="{{values.contact_channel}}">
+            </div>
+        </div>
+
+        <div class="mt-3">
+            <label class="form-label" for="discord_page">Your Discord server</label>
+            <input type="text" class="form-control" id="discord_page" name="discord_page" maxlength="150" value="{{values.discord_page}}" placeholder="https://discord.gg/example">
+            <div class="form-text">For the <strong>Our Discord</strong> page. Paste an invite that never expires, or the ID of the server. To show who is online, turn on the widget in Discord, under Server Settings &gt; Engagement. If this is empty, it is the server of the bot below, and without that there is no such page.</div>
+        </div>
+
+        <h4 class="mt-5" id="source">Source Code</h4>
+        <label class="form-label" for="source_url">Where to get the code of this site</label>
+        <input type="url" class="form-control" id="source_url" name="source_url" maxlength="200" value="{{values.source_url}}" placeholder="https://">
+        <div class="form-text">Leave this empty if you didn't change the code. If you did, the license (AGPL) asks you to offer visitors your version. Put it online and link to it here. The link is at the bottom of every page.</div>
+
+        <h4 class="mt-5">How Long Things Are Kept</h4>
+        <p class="text-body-secondary">Counted from the end of each event. Before anything goes, it is announced for 30 days in <a href="/admin/data#cleanup">Data Requests</a>.</p>
+        <div class="mb-3">
+            <label class="form-label" for="address_years">Years to keep the address and internet address in orders</label>
+            <input type="number" class="form-control w-auto" id="address_years" name="address_years" min="1" max="10" value="{{values.address_years}}" required>
+            <div class="form-text">The name, email, date, items, amount and PayPal order number stay.</div>
+        </div>
+        <div class="form-check form-switch mb-3">
+            <input type="checkbox" class="form-check-input" role="switch" id="waivers_cleanup" name="waivers_cleanup" value="yes" {{#if values.waivers_cleanup}}checked{{/if}}>
+            <label class="form-check-label" for="waivers_cleanup">Also delete old waivers and agreements to the policy</label>
+            <div class="form-text">Ask a lawyer how long you need these before you turn this on.</div>
+        </div>
+        <div class="row g-3">
+            <div class="col-sm-4">
+                <label class="form-label" for="waiver_years">Years for adults</label>
+                <input type="number" class="form-control" id="waiver_years" name="waiver_years" min="1" max="30" value="{{values.waiver_years}}" required>
+            </div>
+            <div class="col-sm-4">
+                <label class="form-label" for="waiver_age">For minors, until age</label>
+                <input type="number" class="form-control" id="waiver_age" name="waiver_age" min="18" max="40" value="{{values.waiver_age}}" required>
+            </div>
+            <div class="col-sm-4">
+                <label class="form-label" for="youngest_age">Youngest age you allow</label>
+                <input type="number" class="form-control" id="youngest_age" name="youngest_age" min="0" max="17" value="{{values.youngest_age}}" required>
+            </div>
+        </div>
+        <div class="form-text">The site doesn't know birthdays, so it counts from the youngest age. Waivers of minors are now kept for {{minorYears}} years.</div>
+
+        <h4 class="mt-5" id="bot">Discord Bot{{#if testServer}} <span class="badge text-bg-warning">Test server</span>{{/if}}</h4>
+        <p class="text-body-secondary">For announcements, tournament channels and pictures from Discord. First add the bot to your server, and then choose that server here. Without one, the bot does nothing. The site restarts when they change, which takes a few seconds.{{#if testServer}} This is a development copy, so these are only for its own test server.{{/if}}</p>
+        <div id="bot_problem" class="alert alert-warning py-2" role="alert" hidden></div>
+        <div class="d-flex flex-wrap gap-2 mb-3">
+            <a id="bot_invite" class="btn btn-outline-primary" target="_blank" rel="noopener" hidden>Add the Bot to a Server</a>
+            <button id="bot_reload" type="button" class="btn btn-outline-secondary" hidden>Refresh the Lists</button>
+        </div>
+        <div id="bot_notes"></div>
+        <div class="row g-3">
+            <div class="col-sm-6">
+                <label class="form-label" for="DISCORD_SERVER_ID">Server</label>
+                <input type="text" inputmode="numeric" class="form-control" id="DISCORD_SERVER_ID" name="DISCORD_SERVER_ID" maxlength="21" value="{{discord.DISCORD_SERVER_ID}}">
+            </div>
+            <div class="col-sm-6">
+                <label class="form-label" for="DISCORD_GALLERY_CHANNEL_ID">Channel to copy pictures from</label>
+                <input type="text" inputmode="numeric" class="form-control" id="DISCORD_GALLERY_CHANNEL_ID" name="DISCORD_GALLERY_CHANNEL_ID" maxlength="21" value="{{discord.DISCORD_GALLERY_CHANNEL_ID}}">
+            </div>
+        </div>
+        <button type="submit" class="btn btn-primary mt-4">Save Settings</button>
+        <div class="alert alert-danger py-2 mt-3" role="alert" hidden></div>
+    </form>
+
+    <h4 class="mt-5" id="features">Parts of the Site</h4>
+    <p class="text-body-secondary">Switch off what your group doesn't use. It disappears from the menus and pages for everyone, at every event. Nothing is deleted, so you can switch it on again later.</p>
+    <form data-send="/api/admin/settings/features">
+        {{#each features}}
+        <div class="form-check form-switch mb-3">
+            <input type="checkbox" class="form-check-input" role="switch" id="feature_{{this.name}}" name="{{this.name}}" value="yes" {{#if this.on}}checked{{/if}}>
+            <label class="form-check-label" for="feature_{{this.name}}">{{this.label}}</label>
+            <div class="form-text">{{this.about}}</div>
+        </div>
+        {{/each}}
+        <button type="submit" class="btn btn-primary">Save</button>
+        <div class="alert alert-danger py-2 mt-3" role="alert" hidden></div>
+    </form>
+
+    {{#if site.features.store}}
+    <h4 class="mt-5" id="payments">Ways to Pay</h4>
+    <form data-send="/api/admin/settings/payments">
+        <div class="form-check form-switch mb-3">
+            <input type="checkbox" class="form-check-input" role="switch" id="paypal_on" name="paypal_on" value="yes" {{#if values.paypal_on}}checked{{/if}}>
+            <label class="form-check-label" for="paypal_on">PayPal</label>
+        </div>
+        <div class="row g-3 mb-3">
+            <div class="col-sm-7">
+                <label class="form-label" for="door_mode">Pay at the door</label>
+                <select class="form-select" id="door_mode" name="door_mode">{{#each door}}<option value="{{this.name}}"{{#if this.chosen}} selected{{/if}}>{{this.label}}</option>{{/each}}</select>
+            </div>
+            <div class="col-sm-5">
+                <label class="form-label" for="door_limit">Most unpaid tickets per person</label>
+                <input type="number" class="form-control" id="door_limit" name="door_limit" min="1" max="100" value="{{values.door_limit}}" required>
+            </div>
+            <div class="form-text">People get their tickets when they reserve, and staff note the payment in the Check-In Manager. With <strong>From the start of the event</strong>, everyone who paid online can pick a seat first. With <strong>Always</strong>, people who haven't paid can take seats too.</div>
+        </div>
+        {{#if salesEndEarly}}<div class="alert alert-warning">No ticket for {{gatheringName}} is on sale once the event has started, so nobody can buy one at the door then. Set a later end of the sale in the <a href="/admin/store">Store Manager</a>.</div>{{/if}}
+        <button type="submit" class="btn btn-primary">Save</button>
+        <div class="alert alert-danger py-2 mt-3" role="alert" hidden></div>
+    </form>
+    {{/if}}
+
+    <h4 class="mt-5" id="webhooks">Ticket Sales in Discord{{#unless livePayments}} <span class="badge text-bg-warning">Test sales</span>{{/unless}}</h4>
+    <p class="text-body-secondary">Each paid order is posted with the buyer's Steam name, what they bought and the total. You can add up to 10 webhooks, and each sale is posted to all of them. This doesn't need the bot. In Discord, make a webhook in the settings of a channel, under <strong>Integrations</strong>, and copy its address. Anyone with that address can post there, so only the end of it is shown here.{{#unless livePayments}} Payments are only for testing now, so these are only for test sales. The ones for real sales are kept apart.{{/unless}}</p>
+    <ul class="list-group mb-3">
+        {{#each hooks}}
+        <li class="list-group-item d-flex flex-wrap justify-content-between align-items-center gap-2">
+            <span class="text-break">{{this.name}} <span class="text-body-secondary">…{{this.end}}</span></span>
+            <span class="d-flex gap-2">
+                <form data-send="/api/admin/settings/webhooks/{{this.id}}/test" data-done="Sent">
+                    <button type="submit" class="btn btn-sm btn-outline-secondary" aria-label="Send a test to {{this.name}}">Send Test</button>
+                    <div class="alert alert-danger py-2 mt-2 mb-0" role="alert" hidden></div>
+                </form>
+                <form data-send="/api/admin/settings/webhooks/{{this.id}}/remove">
+                    <button type="submit" class="btn btn-sm btn-outline-danger" aria-label="Remove {{this.name}}">Remove</button>
+                    <div class="alert alert-danger py-2 mt-2 mb-0" role="alert" hidden></div>
+                </form>
+            </span>
+        </li>
+        {{else}}
+        <li class="list-group-item text-body-secondary">None, so sales are not posted.</li>
+        {{/each}}
+    </ul>
+    <form class="row g-3" data-send="/api/admin/settings/webhooks">
+        <div class="col-sm-4">
+            <label class="form-label" for="webhook_name">Name</label>
+            <input type="text" class="form-control" id="webhook_name" name="name" maxlength="60" placeholder="#general" required>
+        </div>
+        <div class="col-sm-8">
+            <label class="form-label" for="webhook_url">Address of the webhook</label>
+            <input type="password" class="form-control" id="webhook_url" name="url" maxlength="250" autocomplete="off" required>
+        </div>
+        <div class="col-12">
+            <button type="submit" class="btn btn-primary">Add Webhook</button>
+            <div class="alert alert-danger py-2 mt-3 mb-0" role="alert" hidden></div>
+        </div>
+    </form>
+
+    <h4 class="mt-5" id="keys">Keys</h4>
+    <p class="text-body-secondary">These are in <code>.env</code> on the server. You can add one that is missing here, but nobody can see or change one that is set. For that, edit the file and restart the site. Payments are now {{#if livePayments}}<strong>real</strong>{{else}}<strong>only for testing</strong>{{/if}}, which is also set in that file, with <code>PAYPAL_MODE</code>.</p>
+    <ul class="list-group mb-4">
+        {{#each keys}}
+        <li class="list-group-item d-flex justify-content-between align-items-center gap-2"><span>{{this.label}}</span>{{#if this.set}}<span class="badge text-bg-success">Set</span>{{else}}<span class="badge text-bg-secondary">Missing</span>{{/if}}</li>
+        {{/each}}
+    </ul>
+    {{#if missing}}
+    <details>
+        <summary class="mb-3">Add missing keys</summary>
+        <form data-send="/api/admin/settings/keys">
+            {{#if askAddress}}
+            <div class="mb-3">
+                <label class="form-label" for="address">Address of the site</label>
+                <input type="url" class="form-control" id="address" name="address" maxlength="200" placeholder="https://lan.example.com">
+                <div class="form-text">Steam and PayPal send people back to this address.</div>
+            </div>
+            {{/if}}
+            {{#each keys}}{{#unless this.set}}{{> key_field this}}{{/unless}}{{/each}}
+            {{#if noSecret}}<p>The secret that keeps people logged in after a restart is missing too. The site makes one when you save.</p>{{/if}}
+            <button type="submit" class="btn btn-primary">Save Keys and Restart</button>
+            <div class="alert alert-danger py-2 mt-3" role="alert" hidden></div>
+        </form>
+    </details>
+    {{/if}}
+    <p class="text-body-secondary mt-5 mb-0">This site runs on version {{version}} of LAN Marshal.</p>
+</div>

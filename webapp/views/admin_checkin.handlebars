@@ -1,0 +1,45 @@
+<script src="/js/people.js"></script>
+<script src="/js/shrink.js"></script>
+<script src="/js/checkin.js"></script>
+<div class="container py-3" style="max-width: 900px;">
+    <div class="d-flex flex-wrap justify-content-between align-items-end gap-2 mb-2">
+        <div>
+            <h3 class="mb-0">Check-In</h3>
+            <div class="text-body-secondary">{{gatheringName}}</div>
+        </div>
+        <strong id="checkin_progress"></strong>
+    </div>
+    <div class="progress mb-3" style="height: 8px;" aria-hidden="true"><div id="checkin_bar" class="progress-bar bg-success"></div></div>
+
+    <!-- Stays in view while scrolling -->
+    <div class="position-sticky top-0 bg-body py-2 mb-2" style="z-index: 1010;">
+        <input type="search" id="checkin_search" class="form-control form-control-lg mb-2" placeholder="Name or ticket number" aria-label="Name or ticket number" autocomplete="off">
+        <div class="d-flex flex-wrap gap-2" role="group" aria-label="Which tickets to show">
+            <button type="button" class="btn btn-sm btn-outline-primary" data-filter="waiting">Not Checked In <span class="badge text-bg-secondary"></span></button>
+            <button type="button" class="btn btn-sm btn-outline-primary" data-filter="due" hidden>Has to Pay <span class="badge text-bg-secondary"></span></button>
+            <button type="button" class="btn btn-sm btn-outline-primary" data-filter="unseated">No Seat <span class="badge text-bg-secondary"></span></button>
+            <button type="button" class="btn btn-sm btn-outline-primary" data-filter="done">Checked In <span class="badge text-bg-secondary"></span></button>
+            <button type="button" class="btn btn-sm btn-outline-primary" data-filter="all">Everyone <span class="badge text-bg-secondary"></span></button>
+        </div>
+        <div id="checkin_problem" class="alert alert-danger py-2 mt-2 mb-0" role="alert" hidden></div>
+        <div id="checkin_stale" class="alert alert-warning py-2 mt-2 mb-0" role="alert" hidden>Can't reach the site right now, so this list may be out of date.</div>
+        <div role="status"><div id="checkin_notice" class="checkin-notice alert alert-success py-2 mt-2 mb-0" hidden></div></div>
+    </div>
+
+    <div id="checkin_list"></div>
+    <!-- Opens the camera on a phone. Outside the list, which is redrawn while the camera is open. -->
+    <input type="file" id="checkin_photo" accept="image/*" capture="environment" aria-label="Photo of a waiver" hidden>
+</div>
+
+<style>
+    .checkin-notice:not([hidden]) {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 0.25rem 1rem;
+    }
+</style>
+
+<script>
+    const checkIn = createCheckIn({{{ tickets }}});
+</script>

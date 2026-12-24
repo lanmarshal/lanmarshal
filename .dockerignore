@@ -1,0 +1,8 @@
+# Only what the image needs. Keeps keys and the database out of it.
+*
+!package.json
+!package-lock.json
+!server.js
+!LICENSE
+!scripts
+!webapp

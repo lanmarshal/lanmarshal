@@ -1,0 +1,73 @@
+<div class="container py-3" style="max-width: 900px;">
+    <div class="d-flex justify-content-between align-items-center gap-3 mb-3">
+        <h3 class="mb-0">Events</h3>
+        <button type="button" id="add_button" class="btn btn-primary" aria-expanded="false" aria-controls="add_form">Add Event</button>
+    </div>
+
+    <form method="POST" class="card mb-4" id="add_form" hidden>
+        <div class="card-body">
+            <h5 class="card-title">New Event</h5>
+            <p class="text-body-secondary small">Leave Visible on No while you set it up. Visitors see the newest visible event, so switching it to Yes makes it replace the live one.</p>
+            {{> gathering_form event=null}}
+            <div class="d-flex gap-2 mt-4">
+                <button type="submit" class="btn btn-primary">Save</button>
+                <button type="button" id="add_cancel" class="btn btn-outline-secondary">Cancel</button>
+            </div>
+        </div>
+    </form>
+
+    {{#each gatherings}}
+    <div class="card mb-3">
+        <div class="card-body d-flex flex-wrap justify-content-between gap-3">
+            <div>
+                <h5 class="mb-1">
+                    {{this.name}}
+                    {{#if this.isLive}}<span class="badge text-bg-success">Live</span>{{/if}}
+                    {{#unless this.visible}}<span class="badge text-bg-secondary">Hidden</span>{{/unless}}
+                    {{#if this.isViewing}}<span class="badge text-bg-primary">Working on this</span>{{/if}}
+                </h5>
+                {{#if this.date_start}}<div><time datetime="{{isoDate this.date_start}}"></time>{{#if this.date_stop}} to <time datetime="{{isoDate this.date_stop}}"></time>{{/if}}</div>{{/if}}
+                {{#if this.address1}}<div class="text-body-secondary">{{this.address1}}{{#if this.address2}}, {{this.address2}}{{/if}}, {{this.city}}{{#if this.state}}, {{this.state}}{{/if}} {{this.zip}}</div>{{/if}}
+                <div class="small text-body-secondary">ID {{this.id}}</div>
+            </div>
+            <div class="d-flex flex-wrap align-items-start gap-2">
+                {{#unless this.isViewing}}
+                <form method="POST" action="/admin/gathering/view/{{#if this.isLive}}live{{else}}{{this.id}}{{/if}}">
+                    <button type="submit" class="btn btn-sm btn-primary">Work on This</button>
+                </form>
+                {{/unless}}
+                <a href="/admin/gathering/{{this.id}}" class="btn btn-sm btn-outline-primary">Edit</a>
+                <a href="/admin/gathering/admins/{{this.id}}" class="btn btn-sm btn-outline-secondary">Admins</a>
+                <a href="/admin/gathering/staff/{{this.id}}" class="btn btn-sm btn-outline-secondary">Staff</a>
+                <form method="POST" action="/admin/gathering/delete/{{this.id}}" class="delete-event" data-name="{{this.name}}">
+                    <button type="submit" class="btn btn-sm btn-outline-danger">Delete</button>
+                </form>
+            </div>
+        </div>
+    </div>
+    {{else}}
+    <p>No events yet.</p>
+    {{/each}}
+</div>
+
+<script>
+    const addForm = document.getElementById('add_form');
+    const addButton = document.getElementById('add_button');
+
+    function showAddForm(show) {
+        addForm.hidden = !show;
+        addButton.setAttribute('aria-expanded', show);
+        if (show) document.getElementById('save_item_name').focus();
+    }
+    addButton.addEventListener('click', () => showAddForm(addForm.hidden));
+    document.getElementById('add_cancel').addEventListener('click', () => {
+        addForm.reset();
+        showAddForm(false);
+    });
+
+    for (const form of document.querySelectorAll('.delete-event')) {
+        form.addEventListener('submit', (event) => {
+            if (!window.confirm(`Permanently delete "${form.dataset.name}"? This can't be undone.`)) event.preventDefault();
+        });
+    }
+</script>

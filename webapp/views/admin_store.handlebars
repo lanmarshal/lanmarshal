@@ -1,0 +1,25 @@
+<div class="container py-3" style="max-width: 900px;">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-3">
+        <div>
+            <h3 class="mb-0">Store Manager</h3>
+            <div class="text-body-secondary">{{gatheringName}}</div>
+        </div>
+        <div class="d-flex gap-2">
+            <a href="/admin/store/new" class="btn btn-primary">Add Item</a>
+            <a href="/store" class="btn btn-outline-secondary">View Store</a>
+        </div>
+    </div>
+
+    {{#each items}}
+    {{> store_item_card}}
+    {{else}}
+    <p class="text-body-secondary">Nothing to sell at this event yet. Add an item to get started.</p>
+    {{/each}}
+
+    {{#if otherItems}}
+    <details class="mt-4">
+        <summary class="mb-3">Items from other events ({{otherItems.length}})</summary>
+        {{#each otherItems}}{{> store_item_card}}{{/each}}
+    </details>
+    {{/if}}
+</div>

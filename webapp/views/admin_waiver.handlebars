@@ -1,0 +1,103 @@
+<script src="/js/send.js"></script>
+<div class="container py-3" style="max-width: 900px;">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
+        <h3 class="mb-0">Waiver</h3>
+        {{#if waivers}}<a class="btn btn-sm btn-outline-primary" href="/waiver.pdf" target="_blank">Open the Current Waiver</a>{{/if}}
+    </div>
+    <p class="text-body-secondary">Anyone under 18 has to bring this, signed by a legal guardian. It is the same for every event, and only asked for when the event has a <a href="/admin/policy">policy</a>.</p>
+    <div id="waiver_problem" class="alert alert-danger py-2" role="alert" hidden></div>
+
+    <form id="waiver_form" class="card mb-4">
+        <div class="card-body">
+            <label for="waiver_file" class="form-label h5">Upload {{#if waivers}}a New One{{else}}Your Waiver{{/if}}</label>
+            <div class="d-flex flex-wrap gap-2">
+                <input type="file" id="waiver_file" class="form-control" style="max-width: 28rem;" accept="application/pdf,.pdf" required>
+                <button type="submit" class="btn btn-primary">Upload and Use</button>
+            </div>
+            <div class="form-text">A PDF of up to 10 MB. All links on the site open it right away. Waivers people already handed in still count. Have a lawyer in your state write or check it.</div>
+        </div>
+    </form>
+
+    <h4>Signed Waivers</h4>
+    <p class="text-body-secondary">For {{gatheringName}}. Staff take the photos at Check-In, but only super admins can open them. They are private, so delete them when you don't need them any more.</p>
+    {{#if signed}}
+    <div class="table-responsive border rounded mb-4">
+        <table class="table align-middle mb-0">
+            <thead><tr><th>Name</th><th>Received</th><th>Photos</th></tr></thead>
+            <tbody>
+                {{#each signed}}
+                <tr>
+                    <td class="text-break">{{this.name}}{{#if this.under_18}} <span class="badge text-bg-info">Under 18</span>{{/if}}</td>
+                    <td>{{#if this.received}}<time datetime="{{isoDate this.received}}"></time><div class="small text-body-secondary text-break">by {{this.by}}</div>{{else}}<span class="badge text-bg-warning">Not yet</span>{{/if}}</td>
+                    <td>
+                        {{#each this.photos}}
+                        <div class="btn-group btn-group-sm my-1">
+                            <a class="btn btn-outline-primary text-nowrap" href="/admin/waiver/photo/{{this.id}}" target="_blank">Photo {{this.number}}</a>
+                            <button type="button" class="btn btn-outline-danger" data-action="delete" data-id="photo/{{this.id}}" data-name="photo {{this.number}} of {{../name}}">Delete</button>
+                        </div>
+                        {{else}}<span class="text-body-secondary">None</span>{{/each}}
+                    </td>
+                </tr>
+                {{/each}}
+            </tbody>
+        </table>
+    </div>
+    {{else}}
+    <p>Nobody needs one yet.</p>
+    {{/if}}
+
+    {{#if waivers}}
+    <h4>All Versions</h4>
+    <div class="table-responsive border rounded">
+        <table class="table align-middle mb-0">
+            <thead><tr><th>File</th><th>Added</th><th class="text-end">Actions</th></tr></thead>
+            <tbody>
+                {{#each waivers}}
+                <tr>
+                    <td class="text-break"><a class="link-light" href="/admin/waiver/{{this.id}}" target="_blank">{{this.name}}</a>{{#if this.current}} <span class="badge text-bg-success">In use</span>{{/if}}</td>
+                    <td><time datetime="{{isoDate this.date}}"></time>{{#if this.by}}<div class="small text-body-secondary text-break">by {{this.by}}</div>{{/if}}</td>
+                    <td class="text-end">
+                        {{#unless this.current}}
+                        <button type="button" class="btn btn-sm btn-outline-primary text-nowrap my-1" data-action="use" data-id="{{this.id}}" data-name="{{this.name}}">Use This One</button>
+                        <button type="button" class="btn btn-sm btn-outline-danger my-1" data-action="delete" data-id="{{this.id}}" data-name="{{this.name}}">Delete</button>
+                        {{/unless}}
+                    </td>
+                </tr>
+                {{/each}}
+            </tbody>
+        </table>
+    </div>
+    {{/if}}
+</div>
+<script>
+    document.getElementById('waiver_form').addEventListener('submit', async (event) => {
+        event.preventDefault();
+        const button = event.target.querySelector('button');
+        const [file] = document.getElementById('waiver_file').files;
+        if (file.size > 10 * 1024 * 1024) return showMessage('waiver_problem', 'Choose a PDF of up to 10 MB');
+        const body = new FormData();
+        body.append('file', file);
+        button.disabled = true;
+        let problem;
+        try {
+            const response = await fetch('/api/admin/waiver', { method: 'POST', body });
+            if (response.ok) return window.location.reload();
+            problem = (await response.json()).error;
+        } catch {
+            problem = 'That did not work. Check your connection and try again';
+        }
+        showMessage('waiver_problem', problem);
+        button.disabled = false;
+    });
+    for (const button of document.querySelectorAll('[data-action]')) {
+        button.addEventListener('click', async () => {
+            const { action, id, name } = button.dataset;
+            if (action === 'delete' && !window.confirm(`Delete "${name}"? You can't get it back.`)) return;
+            button.disabled = true;
+            const { reply, error } = await sendJSON(`/api/admin/waiver/${id}/${action}`);
+            if (reply) return window.location.reload();
+            showMessage('waiver_problem', error);
+            button.disabled = false;
+        });
+    }
+</script>

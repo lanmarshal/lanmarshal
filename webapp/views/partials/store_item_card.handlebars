@@ -1,0 +1,15 @@
+<div class="card mb-3">
+    <div class="card-body d-flex flex-wrap flex-sm-nowrap gap-3">
+        {{#if image}}<img src="{{image}}" alt="" class="rounded flex-shrink-0" style="width: 80px; height: 80px; object-fit: contain;">{{/if}}
+        <div class="flex-grow-1">
+            <h5 class="mb-1">{{name}} <span class="badge text-bg-{{status.style}}">{{status.label}}</span></h5>
+            <div>{{price}} each, {{quantity_left}} of {{quantity_start}} left</div>
+            {{#if sale_start}}{{#if sale_end}}<div class="small text-body-secondary">On sale <time datetime="{{isoDate sale_start}}"></time> to <time datetime="{{isoDate sale_end}}"></time></div>{{/if}}{{/if}}
+            <div class="small text-body-secondary">{{event}} · {{#if is_seat}}Includes a seat{{else}}No seat{{/if}} · {{prices}} special {{#equal prices 1}}price{{else}}prices{{/equal}} · {{extras}} {{#equal extras 1}}extra{{else}}extras{{/equal}}</div>
+        </div>
+        <div class="d-flex align-items-start gap-2">
+            <a href="/admin/store/{{id}}" class="btn btn-sm btn-primary">Edit</a>
+            <a href="/store/item/{{id}}" class="btn btn-sm btn-outline-secondary">Preview</a>
+        </div>
+    </div>
+</div>

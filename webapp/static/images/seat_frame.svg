@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <!-- Four corners around the seat that was clicked. White with a dark edge, so they show on every color. Made for this site. -->
+  <path d="M4 13V4H13 M27 4H36V13 M36 27V36H27 M13 36H4V27" stroke="#0c0d0f" stroke-width="7"/>
+  <path d="M4 13V4H13 M27 4H36V13 M36 27V36H27 M13 36H4V27" stroke="#ffffff" stroke-width="3.5"/>
+</svg>

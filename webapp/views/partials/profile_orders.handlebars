@@ -1,0 +1,28 @@
+{{!-- What someone bought. --}}
+<div class="card mb-3">
+    <ul class="list-group list-group-flush">
+        {{#each orders}}
+        <li class="list-group-item d-flex flex-wrap justify-content-between align-items-center gap-3">
+            <div>
+                <strong>Order #{{this.id}}</strong> <span class="text-body-secondary">{{this.event}}</span>
+                {{#each this.items}}<div>{{this}}</div>{{/each}}
+                <div class="small text-body-secondary"><time datetime="{{isoDate this.date}}"></time></div>
+            </div>
+            <div class="d-flex align-items-center gap-3">
+                <div class="text-end">
+                    <div>{{#if this.total}}{{this.total}}{{else}}No payment taken{{/if}}</div>
+                    {{#if this.due}}<div class="small text-warning">{{#if this.past}}Not paid{{else}}To pay at the door{{/if}}</div>{{/if}}
+                    {{#if this.refunded}}<div class="small text-warning">{{this.refunded}} refunded</div>{{/if}}
+                </div>
+                <a class="btn btn-sm btn-outline-primary" href="/store/receipt/{{this.id}}">{{#if this.due}}Details{{else}}Receipt{{/if}}</a>
+                {{#if this.due}}{{#unless this.past}}
+                <form data-send="/api/profile/orders/{{this.id}}/cancel" data-ask="Cancel this order? Its tickets and seats go to someone else, also the tickets you gave away.">
+                    <button type="submit" class="btn btn-sm btn-outline-danger">Cancel</button>
+                    <div class="alert alert-danger py-2 mt-2 mb-0" role="alert" hidden></div>
+                </form>
+                {{/unless}}{{/if}}
+            </div>
+        </li>
+        {{/each}}
+    </ul>
+</div>

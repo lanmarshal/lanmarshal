@@ -1,0 +1,121 @@
+<link rel="stylesheet" type="text/css" href="/css/tournaments.css">
+<script src="/js/people.js"></script>
+<script src="/js/send.js"></script>
+<script src="/js/score.js"></script>
+<script src="/js/shrink.js"></script>
+<script src="/js/tournaments.js"></script>
+{{#if sponsor}}<script src="/js/sponsor_banner.js"></script>{{/if}}
+
+<div class="container py-3">
+    <p class="mb-2">{{#if pastEvent}}<a href="/tournaments/past">Past tournaments</a>{{else}}<a href="/tournaments">All tournaments</a>{{/if}}</p>
+    <div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-3">
+        <div>
+            <h2 class="mb-1 text-break">{{tournament.name}}</h2>
+            {{#if pastEvent}}<div class="text-break">Played at {{pastEvent}}</div>{{/if}}
+            <div class="text-body-secondary">{{#if tournament.game}}{{tournament.game}} · {{/if}}{{kind}} · {{#if solo}}Solo{{else}}{{tournament.team_size}} per team{{/if}}</div>
+            <div><time data-long datetime="{{isoDate tournament.date_start}}"></time></div>
+        </div>
+        {{#if canManage}}<a class="btn btn-outline-primary" href="/admin/tournaments/{{tournament.id}}">Manage</a>{{/if}}
+    </div>
+    {{#if unofficial}}
+    <div class="alert alert-info"><strong>This {{#if pastEvent}}was{{else}}is{{/if}} not an official tournament.</strong> {{#if pastEvent}}{{run.name}} ran it, not our staff.{{else}}{{run.name}} runs it, not our staff. Ask them if you have a question or a problem with a score.{{/if}}</div>
+    {{/if}}
+    {{#if sponsor}}
+    <div class="mb-3" style="max-width: 36rem;">
+        <div class="text-body-secondary mb-1">Sponsored by</div>
+        <div id="sponsor_banner"></div>
+    </div>
+    <script>document.addEventListener('DOMContentLoaded', () => document.getElementById('sponsor_banner').append(sponsorBanner({{{sponsorJSON}}})));</script>
+    {{/if}}
+    {{#if tournament.description}}<p style="white-space: pre-line; overflow-wrap: anywhere;">{{tournament.description}}</p>{{/if}}
+
+    <div id="tournament_problem" class="alert alert-danger py-2" role="alert" hidden></div>
+    <div class="mb-4">
+        <div id="signup_note" class="mb-2" hidden></div>
+        <a id="signup_login" class="btn btn-primary" href="/auth/steam" hidden>Log In</a>
+        <span id="signup_ticket" hidden>{{#if site.features.store}}<a class="btn btn-primary" href="/store">Get a Ticket</a>{{else}}You need a ticket to sign up a team. Ask our staff for one.{{/if}}</span>
+        <form id="signup_form" hidden>
+            {{#if solo}}
+            <button type="submit" id="signup_send" class="btn btn-primary">Sign Up</button>
+            {{else}}
+            <label for="signup_name" class="form-label">Team name</label>
+            <div class="d-flex flex-wrap gap-2">
+                <input type="text" id="signup_name" class="form-control" style="max-width: 22rem;" maxlength="60" autocomplete="off" required>
+                <input type="text" id="signup_password" class="form-control" style="max-width: 16rem;" maxlength="100" autocomplete="off" placeholder="Join password (optional)" aria-label="Join password (optional)">
+                <button type="submit" id="signup_send" class="btn btn-primary">Sign Up as Captain</button>
+            </div>
+            <div class="form-text">Only the captain signs up. The others can join your team below, and don't need a ticket. With a password, only people you give it to can join.</div>
+            {{/if}}
+        </form>
+        <div id="signup_mine" class="alert alert-success d-flex flex-wrap justify-content-between align-items-center gap-2 mb-0" hidden>
+            <span><span id="signup_status" class="text-break"></span> <span id="signup_joining" hidden></span></span>
+            <span class="d-flex flex-wrap gap-2">
+                <button type="button" id="signup_password_change" class="btn btn-sm btn-outline-light">Set Join Password</button>
+                <button type="button" id="signup_rename" class="btn btn-sm btn-outline-light">Rename Team</button>
+                <button type="button" id="signup_leave" class="btn btn-sm btn-outline-danger">Leave</button>
+            </span>
+        </div>
+    </div>
+
+    {{#if scored}}
+    <section id="scores_box" class="team mb-4" style="max-width: 44rem;" hidden>
+        <h4 class="h5 mb-1">Your {{#if contest}}Entries{{else}}Scores{{/if}}</h4>
+        <p id="scores_about" class="small text-body-secondary mb-2"></p>
+        <div id="scores_list"></div>
+        {{#unless station}}
+        <form id="submit_form" class="border-top pt-3 mt-2" hidden>
+            <div class="row g-3">
+                <div class="col-sm-4">
+                    <label for="submit_value" id="submit_label" class="form-label"></label>
+                    {{#if contest}}
+                    <input type="text" id="submit_value" class="form-control" maxlength="100" autocomplete="off">
+                    {{else}}
+                    <input type="text" id="submit_value" class="form-control" maxlength="12" autocomplete="off" required>
+                    {{/if}}
+                </div>
+                <div class="col-sm-8">
+                    <label for="submit_file" class="form-label">Screenshot{{#unless contest}} that shows it{{/unless}}</label>
+                    <input type="file" id="submit_file" class="form-control" accept="image/*" required>
+                    <div class="form-text">You can also paste one with Ctrl+V. {{#if contest}}Everyone can see it, with your name, once voting opens.{{else}}If you make the top three, everyone can see it.{{/if}}</div>
+                </div>
+            </div>
+            <img id="submit_preview" class="shot-preview mt-3" alt="The screenshot you chose" hidden>
+            <button type="submit" id="submit_send" class="btn btn-primary mt-3">Send In {{#if contest}}Entry{{else}}Score{{/if}}</button>
+        </form>
+        {{/unless}}
+    </section>
+    {{/if}}
+
+    <p id="report_off" class="text-body-secondary mb-4" hidden>After each {{#if boiloff}}round{{else}}match{{/if}}, tell {{runner}} the score.</p>
+    <details id="report_guide" class="mb-4" hidden>
+        <summary>How captains report scores</summary>
+        <div class="mt-2">{{> score_guide boiloff=boiloff runner=runner}}</div>
+    </details>
+
+    <section id="report_box" class="mb-4" hidden>
+        <h4 class="mb-0">Report Your Score</h4>
+        <p id="report_about" class="small text-body-secondary mb-2"></p>
+        <div id="report_list" class="d-grid gap-2" style="max-width: 44rem;"></div>
+    </section>
+
+    <div id="tournament_matches" class="mb-4"></div>
+
+    {{#unless solo}}
+    <section id="looking_box" class="mb-4" hidden>
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
+            <div>
+                <h4 class="mb-0">Looking for a Team <span id="looking_count" class="badge text-bg-secondary"></span></h4>
+                <div id="looking_about" class="small text-body-secondary"></div>
+            </div>
+            <button type="button" id="looking_change" class="btn btn-sm" hidden></button>
+        </div>
+        <div id="looking_list" class="team" style="max-width: 44rem;"></div>
+    </section>
+    {{/unless}}
+
+    <h4>{{#if solo}}Players{{else}}Teams{{/if}} <span id="team_count" class="badge text-bg-secondary"></span></h4>
+    <div id="team_list" class="team-grid"></div>
+    <p id="team_none" class="text-body-secondary" hidden>Nobody has signed up yet. Be the first!</p>
+</div>
+
+<script>document.addEventListener('DOMContentLoaded', () => showTournament({{{tournamentJSON}}}));</script>

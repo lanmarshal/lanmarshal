@@ -1,0 +1,75 @@
+<script src="/js/people.js"></script>
+<link rel="stylesheet" href="/css/gallery.css">
+
+<div class="container-xxl py-3">
+    <div class="d-flex flex-wrap justify-content-between align-items-end gap-2 mb-3">
+        <div>
+            <h2 class="mb-0">Photo Gallery</h2>
+            <div class="text-body-secondary">{{#if event}}{{event.name}}{{/if}}<span id="photo_count"></span></div>
+        </div>
+        <a id="photo_waiting_link" class="btn btn-sm btn-outline-warning" href="#photo_waiting" hidden></a>
+    </div>
+    {{#if severalEvents}}
+    <nav class="d-flex flex-wrap gap-2 mb-3" aria-label="Events">
+        {{#each events}}
+        <a href="/gallery/{{this.id}}" class="btn btn-sm {{#if this.selected}}btn-primary{{else}}btn-outline-secondary{{/if}}" {{#if this.selected}}aria-current="page"{{/if}}>{{this.name}}{{#if this.waiting}} <span class="badge text-bg-warning">{{this.waiting}} to approve</span>{{/if}}</a>
+        {{/each}}
+    </nav>
+    {{/if}}
+
+    <div id="photo_approved" class="photo-rows"></div>
+    <p id="photo_none" class="text-body-secondary" hidden>
+        {{#if event.canUpload}}No pictures yet. Add the first one!{{else}}No pictures yet. {{#unless loggedIn}}Were you at one of our events? Log in to add yours.{{/unless}}{{/if}}
+    </p>
+
+    <section id="photo_waiting" class="mt-5" hidden>
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
+            <h4 class="mb-0">Waiting for Approval</h4>
+            {{#if isStaff}}<button type="button" id="photo_approve_all" class="btn btn-sm btn-outline-success">Approve All</button>{{/if}}
+        </div>
+        <div class="photo-rows photo-rows-small"></div>
+    </section>
+
+    <section id="photo_hidden" class="mt-5" hidden>
+        <h4 class="mb-0">Hidden</h4>
+        <p class="text-body-secondary small mb-2">Only staff and the person who added a picture can see it here.</p>
+        <div class="photo-rows photo-rows-small"></div>
+    </section>
+
+    <div id="photo_problem" class="alert alert-danger py-2 mt-4" role="alert" hidden></div>
+    {{#if event.canUpload}}
+    <div id="photo_drop" class="rounded mt-4 p-2 d-flex flex-wrap align-items-center gap-2 small text-body-secondary">
+        <input type="file" id="photo_files" class="visually-hidden" accept="image/*" multiple>
+        <label class="btn btn-sm btn-outline-secondary" for="photo_files"><i class="fa-solid fa-plus"></i>&nbsp;Add Pictures</label>
+        <span>or drop them here.{{#unless isStaff}} Staff look at new pictures before everyone can see them.{{/unless}}</span>
+        <span id="photo_progress" class="text-body" role="status"></span>
+    </div>
+    {{/if}}
+</div>
+
+<div class="modal fade" id="photo_dialog" tabindex="-1" aria-label="Picture" aria-hidden="true">
+  <div class="modal-dialog modal-fullscreen">
+    <div class="modal-content">
+      <div id="photo_stage">
+        <img id="photo_large" alt="">
+        <button type="button" id="photo_previous" class="photo-step" aria-label="Previous picture"><i class="fa-solid fa-chevron-left"></i></button>
+        <button type="button" id="photo_next" class="photo-step" aria-label="Next picture"><i class="fa-solid fa-chevron-right"></i></button>
+        <button type="button" id="photo_close" class="photo-step" data-bs-dismiss="modal" aria-label="Close"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 px-3 py-2 small">
+        <div><span id="photo_place"></span> <span id="photo_by" class="text-body-secondary"></span></div>
+        <div class="d-flex gap-2">
+          <button type="button" id="photo_delete" class="btn btn-sm btn-outline-danger">Delete</button>
+          {{#if isStaff}}
+          <button type="button" id="photo_hide" class="btn btn-sm btn-outline-warning">Hide</button>
+          <button type="button" id="photo_approve" class="btn btn-sm btn-success">Approve</button>
+          {{/if}}
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>const galleryPhotos = {{{photos}}}; const galleryEvent = {{#if event}}{{event.id}}{{else}}null{{/if}};</script>
+<script src="/js/shrink.js"></script>
+<script src="/js/gallery.js"></script>

@@ -1,0 +1,105 @@
+<style>
+    .ticket {
+        break-inside: avoid;
+    }
+
+    /* Black on white, with only the receipt on the page. */
+    @media print {
+        @page {
+            margin: 1.5cm;
+        }
+        [data-bs-theme="dark"] {
+            color-scheme: light;
+            --bs-body-color: #000;
+            --bs-body-bg: #fff;
+            --bs-secondary-color: #444;
+            --bs-border-color: #999;
+            --bs-border-color-translucent: #999;
+        }
+        body {
+            height: auto !important;
+            animation: none !important;
+        }
+        body::before, body::after, nav, footer, .no-print {
+            display: none !important;
+        }
+        .receipt {
+            max-width: none !important;
+            padding: 0 !important;
+        }
+        .receipt > .card {
+            border: 0;
+        }
+        .receipt > .card > .card-body {
+            padding: 0;
+        }
+    }
+</style>
+
+<div class="receipt container py-3" style="max-width: 760px;">
+    <div class="no-print d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+        <h2 class="mb-0">Thank you for your order!</h2>
+        <div class="d-flex gap-2">
+            <button type="button" class="btn btn-outline-secondary" onclick="window.print();"><i class="fa-solid fa-print"></i>&nbsp;Print</button>
+            <a href="/seating" class="btn btn-primary">Pick Your Seats</a>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="card-body">
+            <div class="d-flex justify-content-between gap-3 border-bottom pb-3 mb-3">
+                <div>
+                    <h3 class="mb-1">{{gathering.name}}</h3>
+                    {{#if gathering.date_start}}<div><time datetime="{{isoDate gathering.date_start}}" data-long></time></div>{{/if}}
+                    {{#if gathering.date_stop}}<div>to <time datetime="{{isoDate gathering.date_stop}}" data-long></time></div>{{/if}}
+                    {{#if gathering.address1}}
+                    <div class="text-body-secondary mt-1">
+                        {{gathering.address1}}{{#if gathering.address2}}, {{gathering.address2}}{{/if}}<br>
+                        {{gathering.city}}{{#if gathering.state}}, {{gathering.state}}{{/if}} {{gathering.zip}}
+                    </div>
+                    {{/if}}
+                </div>
+                <div class="text-end flex-shrink-0">
+                    <strong>Order #{{order.id}}</strong>
+                    {{#if order.paid_date}}<div class="text-body-secondary"><time datetime="{{isoDate order.paid_date}}"></time></div>{{/if}}
+                    {{#if buyer}}<div>{{buyer}}</div>{{/if}}
+                </div>
+            </div>
+
+            {{#each lines}}
+            {{#if this.unavailable}}
+            <div class="mb-2">An item that is no longer listed</div>
+            {{else}}
+            <div class="d-flex justify-content-between gap-3">
+                <span>{{this.quantity}} × {{this.name}}{{#if @root.showPrices}} <span class="text-body-secondary">at {{this.unitPrice}}</span>{{/if}}</span>
+                {{#if @root.showPrices}}<span>{{this.total}}</span>{{/if}}
+            </div>
+            {{#each this.addons}}
+            <div class="d-flex justify-content-between gap-3 ps-3 text-body-secondary">
+                <span>+ {{this.quantity}} × {{this.name}}{{#if @root.showPrices}} at {{this.unitPrice}}{{/if}}</span>
+                {{#if @root.showPrices}}<span>{{this.total}}</span>{{/if}}
+            </div>
+            {{/each}}
+            {{/if}}
+            {{/each}}
+            <div class="d-flex justify-content-between gap-3 border-top mt-3 pt-2 fs-5">
+                <strong>{{#if due}}To pay at the door{{else if paid}}Total paid{{else}}Total{{/if}}</strong>
+                <strong class="receipt-total">{{#if paid}}{{paid}}{{else}}No payment taken{{/if}}</strong>
+            </div>
+
+            {{#if due}}<p class="mt-2 mb-0">Your place is reserved. Pay our staff when you check in. If you can't come after all, cancel the order in <a href="/profile#orders" class="no-print">your profile</a>, so someone else can have your place.</p>{{/if}}
+            {{#if tickets}}
+            <h4 class="mt-4">Your Tickets</h4>
+            {{#each tickets}}
+            <div class="ticket border rounded p-3 mb-2">
+                <strong>Ticket #{{this.id}}</strong>
+                <div class="small text-body-secondary font-monospace text-break">{{this.ticket_uuid}}</div>
+            </div>
+            {{/each}}
+            {{/if}}
+            {{#if hasPolicy}}<p class="mt-3 mb-0"><strong>Under 18?</strong> Bring our {{> waiver_link}}, filled out and signed by a legal guardian. We can't check anyone under 18 in without it.</p>{{/if}}
+            <p class="mt-3 mb-0">You don't need to bring this receipt with you. We can look you up at the door by your Steam name.
+                <span class="no-print">Don't forget to <a href="/seating">pick your seats</a>!</span></p>
+        </div>
+    </div>
+</div>

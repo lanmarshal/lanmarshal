@@ -1,0 +1,136 @@
+{{!-- Shown above the seating charts while a super admin has Room Management on. --}}
+<div class="container py-3" style="max-width: 1100px;">
+{{#if editing}}
+    <div class="d-flex justify-content-between align-items-center gap-3 mb-3">
+        <div>
+            <h3 class="mb-0">{{editing.name}} <span class="badge text-bg-secondary fs-6 align-middle">Template</span></h3>
+            <div class="text-body-secondary" data-seat-count="{{editing.id}}"></div>
+        </div>
+        <div class="d-flex flex-wrap justify-content-end gap-2">
+            <button type="button" class="btn btn-outline-primary" data-toggle-form="template_form" aria-expanded="false" aria-controls="template_form">Edit Details</button>
+            <a href="/seating" class="btn btn-secondary">Back to Rooms</a>
+        </div>
+    </div>
+    <form method="POST" action="/seating?edit_template={{editing.id}}" class="card mb-3" id="template_form" hidden>
+        <div class="card-body">
+            <input type="hidden" name="editRoomTemplate" value="true">
+            <input type="hidden" name="room_id" value="{{editing.id}}">
+            <div class="row g-3">
+                {{> room_fields id="template" room=editing}}
+                {{> template_size id="template" room=editing}}
+            </div>
+            <div class="d-flex gap-2 mt-4">
+                <button type="submit" class="btn btn-primary">Save</button>
+                <button type="button" class="btn btn-outline-secondary" data-cancel-form="template_form">Cancel</button>
+            </div>
+        </div>
+    </form>
+    <p class="text-body-secondary small">Squares save as you click them. Rooms already made from this template don't change.</p>
+{{else}}
+    <div class="d-flex justify-content-between align-items-center gap-3 mb-3">
+        <h3 class="mb-0">Room Management</h3>
+        <a href="/seating/manage_deactivate" class="btn btn-secondary">Done</a>
+    </div>
+
+    <div class="row g-4">
+        <div class="col-lg-6">
+            <div class="d-flex justify-content-between align-items-center gap-2 mb-2">
+                <h5 class="mb-0">Templates</h5>
+                <button type="button" class="btn btn-sm btn-primary" data-toggle-form="new_template" aria-expanded="false" aria-controls="new_template">Add Template</button>
+            </div>
+            <form method="POST" action="/seating" class="card my-3" id="new_template" hidden>
+                <div class="card-body">
+                    <h6 class="card-title">New Template</h6>
+                    <input type="hidden" name="newRoomTemplate" value="true">
+                    <div class="row g-3">
+                        {{> room_fields id="new" room=null}}
+                        {{> template_size id="new" room=null}}
+                    </div>
+                    <div class="d-flex gap-2 mt-4">
+                        <button type="submit" class="btn btn-primary">Save and Place Seats</button>
+                        <button type="button" class="btn btn-outline-secondary" data-cancel-form="new_template">Cancel</button>
+                    </div>
+                </div>
+            </form>
+            {{#each templates}}
+            <div class="card mb-3">
+                <div class="card-body d-flex flex-wrap justify-content-between gap-2">
+                    <div>
+                        <h6 class="mb-1">{{this.name}}</h6>
+                        {{#if this.description}}<div>{{this.description}}</div>{{/if}}
+                        <div class="text-body-secondary small">{{this.seats}} {{#equal this.seats 1}}seat{{else}}seats{{/equal}}</div>
+                    </div>
+                    <div class="d-flex flex-wrap align-items-start gap-2">
+                        <form method="POST" action="/seating" data-confirm='Add a room to this event from "{{this.name}}"? Visitors can see it straight away if the event is visible, and it needs no ticket until you choose one.'>
+                            <input type="hidden" name="templateToRoom" value="true">
+                            <input type="hidden" name="room_id" value="{{this.id}}">
+                            <button type="submit" class="btn btn-sm btn-primary">Add to Event</button>
+                        </form>
+                        <a href="/seating?edit_template={{this.id}}" class="btn btn-sm btn-outline-primary">Edit</a>
+                        <form method="POST" action="/seating" data-confirm='Permanently delete the template "{{this.name}}"? Rooms already made from it stay.'>
+                            <input type="hidden" name="deleteRoomTemplate" value="true">
+                            <input type="hidden" name="room_id" value="{{this.id}}">
+                            <button type="submit" class="btn btn-sm btn-outline-danger">Delete</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+            {{else}}
+            <p class="text-body-secondary">No templates yet. A template is a seat layout you can reuse at every event.</p>
+            {{/each}}
+        </div>
+
+        <div class="col-lg-6">
+            <h5 class="d-flex align-items-center mb-2" style="min-height: 31px;">Rooms at This Event</h5>
+            {{#each rooms}}
+            <div class="card mb-3">
+                <div class="card-body">
+                    <div class="d-flex flex-wrap justify-content-between gap-2">
+                        <div>
+                            <h6 class="mb-1">{{this.name}}</h6>
+                            {{#if this.description}}<div>{{this.description}}</div>{{/if}}
+                            <div class="text-body-secondary small" data-seat-count="{{this.id}}"></div>
+                            {{#if this.ticket}}
+                            <div class="text-body-secondary small">Ticket: {{this.ticket}}</div>
+                            {{else}}
+                            <div class="text-warning small">No ticket needed: anyone who is logged in can sit here</div>
+                            {{/if}}
+                        </div>
+                        <div class="d-flex align-items-start gap-2">
+                            <button type="button" class="btn btn-sm btn-outline-primary" data-toggle-form="room_form_{{this.id}}" aria-expanded="false" aria-controls="room_form_{{this.id}}">Edit</button>
+                            <form method="POST" action="/seating" data-confirm='Permanently delete the room "{{this.name}}", with its seats and passwords? Seated people lose their seats, but keep their tickets.'>
+                                <input type="hidden" name="deleteActiveRoom" value="true">
+                                <input type="hidden" name="room_id" value="{{this.id}}">
+                                <button type="submit" class="btn btn-sm btn-outline-danger">Delete</button>
+                            </form>
+                        </div>
+                    </div>
+                    <form method="POST" action="/seating" class="border-top mt-3 pt-3" id="room_form_{{this.id}}" hidden>
+                        <input type="hidden" name="editActiveRoom" value="true">
+                        <input type="hidden" name="room_id" value="{{this.id}}">
+                        <div class="row g-3">
+                            {{> room_fields id=(concat "room_" this.id) room=this}}
+                            <div class="col-12">
+                                <label for="room_{{this.id}}_ticket" class="form-label">Ticket needed to sit here</label>
+                                <select id="room_{{this.id}}_ticket" name="room_ticket" class="form-select">
+                                    <option value="">No ticket needed (free seating)</option>
+                                    {{#each ../ticketChoices}}
+                                    <option value="{{this.id}}" {{#equal this.id ../ticket_item_id}}selected{{/equal}}>{{this.label}}</option>
+                                    {{/each}}
+                                </select>
+                            </div>
+                        </div>
+                        <div class="d-flex gap-2 mt-4">
+                            <button type="submit" class="btn btn-primary">Save</button>
+                            <button type="button" class="btn btn-outline-secondary" data-cancel-form="room_form_{{this.id}}">Cancel</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+            {{else}}
+            <p class="text-body-secondary">No rooms yet. Pick a template and click <strong>Add to Event</strong>.</p>
+            {{/each}}
+        </div>
+    </div>
+{{/if}}
+</div>

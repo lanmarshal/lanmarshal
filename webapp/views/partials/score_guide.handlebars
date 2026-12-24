@@ -1,0 +1,13 @@
+{{!-- How scores are reported. Pass "boiloff" for that format, and "runner" with who settles things. --}}
+<ol class="mb-0 ps-3">
+    {{#if boiloff}}
+    <li>Play the round.</li>
+    <li>Each captain opens the tournament's page and enters their own team's score under <strong>Report Your Score</strong>.</li>
+    <li>After that, it is up to {{runner}} who goes through to the next round.</li>
+    {{else}}
+    <li>Play the match.</li>
+    <li><strong>Both captains</strong> open the tournament's page and enter the score under <strong>Report Your Score</strong>. The second one can just click <strong>Confirm</strong>.</li>
+    <li>When both report the same score, it counts right away and the winner moves on.</li>
+    <li>When they report different scores, nothing counts yet. A captain who made a mistake can change theirs. Otherwise it is up to {{runner}}.</li>
+    {{/if}}
+</ol>

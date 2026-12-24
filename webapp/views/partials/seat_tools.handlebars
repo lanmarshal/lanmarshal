@@ -1,0 +1,23 @@
+{{!-- Picks what a click on a chart does. Used by room_manager.js. Pass real=true for real rooms. --}}
+<div id="seatTools" class="seat-tools position-sticky top-0 bg-body border rounded shadow-sm p-2 mb-3 mx-auto" style="max-width: 1076px;">
+    <div class="d-flex flex-wrap align-items-center justify-content-center gap-2" role="group" aria-label="What clicking a square does">
+        <span class="text-body-secondary small">Clicking a square:</span>
+        {{#if real}}
+        <input type="radio" class="btn-check" name="seat_tool" id="tool_open" value="open" autocomplete="off" checked>
+        <label class="btn btn-sm btn-outline-light" for="tool_open">Opens the Seat</label>
+        {{/if}}
+        <input type="radio" class="btn-check" name="seat_tool" id="tool_sittable" value="sittable" autocomplete="off" {{#unless real}}checked{{/unless}}>
+        <label class="btn btn-sm btn-outline-light" for="tool_sittable"><span class="seat-swatch sittable"></span> Adds a Seat</label>
+        <input type="radio" class="btn-check" name="seat_tool" id="tool_staff" value="staff" autocomplete="off">
+        <label class="btn btn-sm btn-outline-light" for="tool_staff"><span class="seat-swatch staff"></span> Adds a Staff Seat</label>
+        <input type="radio" class="btn-check" name="seat_tool" id="tool_nosit" value="nosit" autocomplete="off">
+        <label class="btn btn-sm btn-outline-light" for="tool_nosit"><span class="seat-swatch nosit"></span> Makes It Non-Sittable</label>
+        {{#if real}}
+        <input type="radio" class="btn-check" name="seat_tool" id="tool_unseat" value="unseat" autocomplete="off">
+        <label class="btn btn-sm btn-outline-warning" for="tool_unseat">Unseats the Person</label>
+        {{/if}}
+        <input type="radio" class="btn-check" name="seat_tool" id="tool_delete" value="delete" autocomplete="off">
+        <label class="btn btn-sm btn-outline-danger" for="tool_delete">Erases It</label>
+    </div>
+    <div class="tool-problem alert alert-danger py-2 mt-2 mb-0" role="alert" hidden></div>
+</div>

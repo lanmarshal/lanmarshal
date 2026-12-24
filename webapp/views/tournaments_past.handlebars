@@ -1,0 +1,25 @@
+<div class="container py-3" style="max-width: 960px;">
+    <p class="mb-2"><a href="/tournaments">Tournaments at {{gatheringName}}</a></p>
+    <h2 class="mb-3">Past Tournaments</h2>
+    {{#each events}}
+    <section class="card mb-4">
+        <div class="card-header d-flex flex-wrap justify-content-between gap-2">
+            <h3 class="h5 mb-0 text-break">{{this.name}}</h3>
+            {{#if this.date_start}}<time class="text-body-secondary" data-date datetime="{{isoDate this.date_start}}"></time>{{/if}}
+        </div>
+        <ul class="list-group list-group-flush">
+            {{#each this.tournaments}}
+            <li class="list-group-item d-flex flex-wrap justify-content-between align-items-center gap-2">
+                <div class="text-break">
+                    <a class="link-light fw-bold" href="/tournaments/{{this.id}}">{{this.name}}</a>{{#if this.unofficial}} <span class="badge text-bg-info">Unofficial</span>{{/if}}
+                    <div class="small text-body-secondary">{{#if this.game}}{{this.game}} · {{/if}}{{this.kind}} · {{this.teams}} {{#if this.solo}}{{#equal this.teams 1}}player{{else}}players{{/equal}}{{else}}{{#equal this.teams 1}}team{{else}}teams{{/equal}}{{/if}}{{#if this.sponsor}} · Sponsored by {{this.sponsor.company}}{{/if}}</div>
+                </div>
+                {{#if this.winner}}<div class="fw-bold text-break">🏆 {{this.winner}}</div>{{else}}<div class="text-body-secondary">Not finished</div>{{/if}}
+            </li>
+            {{/each}}
+        </ul>
+    </section>
+    {{else}}
+    <p class="text-body-secondary">Tournaments will be listed here once their event is over and the next one is announced.</p>
+    {{/each}}
+</div>

@@ -1,0 +1,49 @@
+<script src="/js/send.js"></script>
+<script src="/js/data_requests.js"></script>
+<div class="container py-3" style="max-width: 900px;">
+    <p><a href="/admin/data">Data Requests</a></p>
+    <div class="d-flex flex-wrap align-items-center gap-3 mb-3">
+        {{#if avatar}}<img class="rounded" src="{{avatar}}" alt="" width="64" height="64">{{/if}}
+        <div>
+            <h3 class="mb-1 text-break">Delete {{name}}?</h3>
+            <span class="text-body-secondary">Asked on <time datetime="{{isoDate date}}" data-date></time></span> {{> days_left}}
+        </div>
+    </div>
+
+    {{#if blockers}}
+    <div class="alert alert-warning">
+        <strong>This has to be settled first:</strong>
+        <ul class="mb-0">{{#each blockers}}<li class="text-break">{{this}}</li>{{/each}}</ul>
+    </div>
+    {{/if}}
+
+    <h4>Deleted for Good</h4>
+    <ul>{{#each goes}}<li class="text-break">{{this}}</li>{{/each}}</ul>
+    {{#if changes}}
+    <h4>Kept Without Their Name</h4>
+    <ul>{{#each changes}}<li class="text-break">{{this}}</li>{{/each}}</ul>
+    {{/if}}
+    <h4>Stays</h4>
+    <ul>{{#each stays}}<li class="text-break">{{this}}</li>{{/each}}</ul>
+
+    {{#if own}}
+    <div class="alert alert-info">This is your own request, so another super admin has to decide about it.</div>
+    {{else}}
+    {{#unless blockers}}
+    <form class="card card-body border-danger mb-3" data-send="/api/admin/data/{{id}}/approve" data-next="/admin/data">
+        <div class="form-check mb-3">
+            <input type="checkbox" class="form-check-input" id="sure" name="sure" value="yes" required>
+            <label class="form-check-label text-break" for="sure">Delete {{name}}. This can't be undone.</label>
+        </div>
+        <div><button type="submit" class="btn btn-danger">Delete This Person</button></div>
+        <div class="alert alert-danger py-2 mt-3 mb-0" role="alert" hidden></div>
+    </form>
+    {{/unless}}
+    <form class="card card-body" data-send="/api/admin/data/{{id}}/refuse" data-next="/admin/data">
+        <label class="form-label" for="reason">Or refuse it. They see this reason on their profile</label>
+        <textarea class="form-control mb-3" id="reason" name="reason" rows="2" maxlength="500" required></textarea>
+        <div><button type="submit" class="btn btn-outline-secondary">Refuse</button></div>
+        <div class="alert alert-danger py-2 mt-3 mb-0" role="alert" hidden></div>
+    </form>
+    {{/if}}
+</div>

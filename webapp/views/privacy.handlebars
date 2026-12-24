@@ -1,0 +1,43 @@
+<div class="container py-3" style="max-width: 800px;">
+    <h2>Privacy</h2>
+    <p>This is what the site of {{site.name}} keeps about you, why, and for how long. We don't sell it, and there are no ads or trackers here.</p>
+
+    <h4 class="mt-4">What We Keep</h4>
+    <ul>
+        <li><strong>Your Steam account:</strong> your name, ID and picture, to log you in and show who is coming. If your game details are public on Steam, also which games you own, to show how many people have each game, but not who.</li>
+        <li><strong>Orders:</strong> what you bought, and the name, email and address that PayPal gives us. We never see your card or your PayPal password.</li>
+        <li><strong>Events:</strong> your tickets, seats, tournaments, scores and votes.</li>
+        <li><strong>Policies and waivers:</strong> what you agreed to, whether you said you are under 18, and photos of signed waivers. We don't ask for birthdays.</li>
+        <li><strong>What you add yourself:</strong> pictures, computers, your caffeine log, suggestions and a link with your Discord account. All of it is optional.</li>
+    </ul>
+
+    <h4 class="mt-4">Who Can See It</h4>
+    <ul>
+        <li><strong>Other people here:</strong> your Steam name and picture, your seat and tournaments, your place in the caffeine log, and the pictures and computers you share.</li>
+        <li><strong>Staff:</strong> also the name you paid with, and whether we have your waiver, to check you in.</li>
+        <li><strong>Admins:</strong> also your orders and email. Only super admins can open photos of waivers.</li>
+        <li><strong>Steam, PayPal and Discord</strong> have their own information about you, and their own privacy policies. New orders can be posted in our Discord with your Steam name. The icons on our pages come from Font Awesome, so your browser also contacts their server.</li>
+    </ul>
+
+    <h4 class="mt-4">How Long We Keep It</h4>
+    <ul>
+        <li><strong>Your address in orders:</strong> about {{#if oneYear}}1 year{{else}}{{address_years}} years{{/if}} after the event. The rest of the order stays for our books.</li>
+        {{#if waivers_cleanup}}
+        <li><strong>Waivers and agreements:</strong> about {{waiver_years}} years after the event, or {{minorYears}} years for people under 18.</li>
+        {{else}}
+        <li><strong>Waivers and agreements:</strong> for as long as we may need them, such as for a claim after an injury.</li>
+        {{/if}}
+        <li><strong>Everything else:</strong> until you delete it, or ask us to.</li>
+        <li>We can keep something longer if we need it for a dispute. Backups can have older versions for a while.</li>
+    </ul>
+
+    <h4 class="mt-4">What You Can Do</h4>
+    <ul>
+        <li><strong>Download it:</strong> get everything we have about you, at the bottom of {{#if loggedIn}}<a href="/profile#my_data">your profile</a>{{else}}your profile, after you log in{{/if}}.</li>
+        <li><strong>Delete it:</strong> ask for that in the same place. We answer within 30 days.</li>
+        <li><strong>Ask us anything else,</strong> also if you can't log in: {{#if contact_email}}<a href="mailto:{{contact_email}}">{{contact_email}}</a>{{else}}talk to our staff{{/if}}{{#if site.discord}}{{#if contact_channel}}, or {{contact_channel}} in <a href="/discord" target="_blank" rel="noopener">our Discord</a>. Don't post private things there, because everyone can read it{{/if}}{{/if}}.</li>
+    </ul>
+
+    <h4 class="mt-4">Cookies</h4>
+    <p>We only use a cookie to remember that you are logged in and what is in your cart.</p>
+</div>

@@ -1,0 +1,177 @@
+<script src="/js/people.js"></script>
+<script src="/js/send.js"></script>
+<script src="/js/data_requests.js"></script>
+<div class="container-fluid px-4 py-3">
+    <h3>Sales - {{gatheringName}}</h3>
+    {{#if testMode}}<p class="text-warning">Test mode: announcements go to the sandbox Discord channel.</p>{{/if}}
+    <div id="sales_status" class="alert py-2" role="status" hidden></div>
+
+    <div class="row g-3 mb-3 text-center">
+        <div class="col-6 col-md"><div class="card"><div class="card-body"><div class="text-body-secondary">Orders</div><div class="fs-4">{{count}}</div></div></div></div>
+        <div class="col-6 col-md"><div class="card"><div class="card-body"><div class="text-body-secondary">Gross</div><div class="fs-4 sales-gross">{{gross}}</div></div></div></div>
+        <div class="col-6 col-md"><div class="card"><div class="card-body"><div class="text-body-secondary">PayPal fees{{#if missingFees}}*{{/if}}</div><div class="fs-4 sales-fees">{{fees}}</div></div></div></div>
+        <div class="col-6 col-md"><div class="card"><div class="card-body"><div class="text-body-secondary">Refunded</div><div class="fs-4 sales-refunded">{{refunded}}</div></div></div></div>
+        <div class="col-6 col-md"><div class="card"><div class="card-body"><div class="text-body-secondary">Net{{#if missingFees}}*{{/if}}</div><div class="fs-4 sales-net">{{net}}</div></div></div></div>
+    </div>
+
+    {{#if methods}}<p class="sales-methods">Came in, less refunds and before fees: {{#each methods}}{{#unless @first}}, {{/unless}}{{this.name}} <strong>{{this.amount}}</strong>{{/each}}.</p>{{/if}}
+
+    {{#if waiting}}
+    <h4>Not Paid Yet</h4>
+    <p class="text-body-secondary">{{due}} to pay at the door. This is not in the totals. Staff can also note payments in the <a href="/admin/checkin">Check-In Manager</a>.</p>
+    <div class="table-responsive mb-4">
+        <table class="table align-middle">
+            <thead><tr><th>Order</th><th>Reserved</th><th>Steam Name</th><th>Items</th><th class="text-end">To Pay</th><th></th></tr></thead>
+            <tbody>
+                {{#each waiting}}
+                <tr>
+                    <td>#{{this.id}}</td>
+                    <td class="text-nowrap"><time datetime="{{isoDate this.date}}"></time></td>
+                    <td>{{#if this.steamID}}<a href="https://steamcommunity.com/profiles/{{this.steamID}}" target="_blank" rel="noopener">{{this.buyer}}</a>{{else}}{{this.buyer}}{{/if}}</td>
+                    <td>{{#each this.items}}<div>{{this}}</div>{{/each}}</td>
+                    <td class="text-end">{{this.gross}}</td>
+                    <td class="text-end">
+                        <div class="d-flex flex-wrap justify-content-end gap-1">
+                            <form data-send="/api/admin/sales/{{this.id}}/door/paid" data-ask="Did {{this.buyer}} pay {{this.gross}} in cash?"><input type="hidden" name="method" value="cash"><button type="submit" class="btn btn-sm btn-outline-success">Paid Cash</button><div class="small text-danger" role="alert" hidden></div></form>
+                            <form data-send="/api/admin/sales/{{this.id}}/door/paid" data-ask="Did {{this.buyer}} pay {{this.gross}} another way?"><input type="hidden" name="method" value="other"><button type="submit" class="btn btn-sm btn-outline-light">Paid Another Way</button><div class="small text-danger" role="alert" hidden></div></form>
+                            <form data-send="/api/admin/sales/{{this.id}}/door/cancel" data-ask="Cancel order #{{this.id}} by {{this.buyer}}? Its tickets and seats are gone, and go back on sale."><button type="submit" class="btn btn-sm btn-outline-danger">Cancel</button><div class="small text-danger" role="alert" hidden></div></form>
+                        </div>
+                    </td>
+                </tr>
+                {{/each}}
+            </tbody>
+        </table>
+    </div>
+    <h4>Paid</h4>
+    {{/if}}
+
+    {{#if missingFees}}
+    <div class="d-flex flex-wrap align-items-center gap-3 mb-3">
+        <span class="text-warning">* Fees are missing for {{missingFees}} of {{count}} orders, so the real net is lower.</span>
+        <button type="button" id="sales_fees" class="btn btn-sm btn-outline-primary">Look Up Missing Fees</button>
+    </div>
+    {{/if}}
+
+    <div class="table-responsive">
+        <table class="table align-middle">
+            <thead>
+                <tr>
+                    <th>Order</th>
+                    <th>Paid</th>
+                    <th>With</th>
+                    <th>Steam Name</th>
+                    <th>Real Name and Email</th>
+                    <th>Items</th>
+                    <th class="text-end">Gross</th>
+                    <th class="text-end">Fee</th>
+                    <th class="text-end">Refunded</th>
+                    <th class="text-end">Net</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                {{#each sales}}
+                <tr>
+                    <td>#{{this.id}}</td>
+                    <td class="text-nowrap"><time datetime="{{isoDate this.date}}"></time></td>
+                    <td>{{this.method}}{{#if this.receivedBy}}<div class="small text-body-secondary">to {{this.receivedBy}}</div>{{/if}}</td>
+                    <td>{{#if this.steamID}}<a href="https://steamcommunity.com/profiles/{{this.steamID}}" target="_blank" rel="noopener">{{this.buyer}}</a>{{else}}{{this.buyer}}{{/if}}</td>
+                    <td>
+                        <div>{{this.firstName}} {{this.lastName}}</div>
+                        {{#if this.email}}<a class="small" href="mailto:{{this.email}}">{{this.email}}</a>{{/if}}
+                    </td>
+                    <td>{{#each this.items}}<div>{{this}}</div>{{/each}}</td>
+                    <td class="text-end">{{this.gross}}</td>
+                    <td class="text-end">{{#if this.fee}}{{this.fee}}{{else}}<span class="text-body-secondary">Unknown</span>{{/if}}</td>
+                    <td class="text-end">{{#if this.refunded}}<span class="text-warning">{{this.refunded}}</span>{{/if}}</td>
+                    <td class="text-end">{{#if this.net}}{{this.net}}{{else}}<span class="text-body-secondary">Unknown</span>{{/if}}</td>
+                    <td class="text-end">
+                        <button type="button" class="btn btn-sm btn-outline-primary text-nowrap sale-announce" data-order="{{this.id}}" data-buyer="{{this.buyer}}" {{#unless @root.canAnnounce}}disabled title="There is no Discord webhook for sales in Settings"{{/unless}}>Announce</button>
+                        <button type="button" class="btn btn-sm {{#if this.fullyRefunded}}btn-outline-secondary{{else}}btn-outline-danger{{/if}} sale-refund" data-order="{{this.id}}" data-buyer="{{this.buyer}}">{{#if this.fullyRefunded}}Refunded{{else}}Refund{{/if}}</button>
+                        {{#if this.door}}{{#unless this.refunded}}<form class="d-inline-block" data-send="/api/admin/sales/{{this.id}}/door/unpaid" data-ask="Was order #{{this.id}} by {{this.buyer}} not paid after all?"><button type="submit" class="btn btn-sm btn-outline-secondary">Not Paid</button><div class="small text-danger" role="alert" hidden></div></form>{{/unless}}{{/if}}
+                    </td>
+                </tr>
+                {{else}}
+                <tr><td colspan="11">No sales yet.</td></tr>
+                {{/each}}
+            </tbody>
+        </table>
+    </div>
+    <p class="small text-body-secondary">Refunds made on PayPal's own site are added when you open that order's Refund window.</p>
+</div>
+
+<div class="modal fade" id="refund_dialog" style="--bs-modal-width: min(720px, 94vw);" tabindex="-1" aria-labelledby="refund_title" aria-hidden="true">
+  <div class="modal-dialog">
+    <form class="modal-content" id="refund_form" novalidate>
+      <div class="modal-header">
+        <h5 class="modal-title text-break" id="refund_title"></h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+        {{#if testMode}}<p class="text-warning">Test mode: PayPal moves no real money.</p>{{/if}}
+        <div id="refund_problem" class="alert alert-danger py-2" role="alert" hidden></div>
+        <p id="refund_loading" role="status">Asking PayPal about this payment…</p>
+        <div id="refund_details" hidden>
+          <div id="refund_history" class="mb-3"></div>
+          <div id="refund_money" class="mb-3">
+            <label for="refund_amount" class="form-label">Amount to refund</label>
+            <div class="input-group">
+              <span class="input-group-text">$</span>
+              <input type="text" inputmode="decimal" id="refund_amount" class="form-control" autocomplete="off" aria-describedby="refund_left">
+            </div>
+            <div id="refund_left" class="form-text"></div>
+          </div>
+          <fieldset id="refund_tickets">
+            <legend class="fs-6">Tickets to cancel</legend>
+            <div id="refund_ticket_list"></div>
+            <div id="refund_ticket_help" class="form-text"></div>
+          </fieldset>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+        <button type="submit" id="refund_send" class="btn btn-danger" disabled>Refund</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script>
+    function showSalesStatus(message, isError) {
+        const status = document.getElementById('sales_status');
+        status.textContent = message;
+        status.className = `alert py-2 ${isError ? 'alert-danger' : 'alert-success'}`;
+        status.hidden = false;
+    }
+
+    async function sendSales(button, url, done) {
+        button.disabled = true;
+        try {
+            const response = await fetch(url, { method: 'POST' });
+            const result = await response.json().catch(() => ({}));
+            if (response.ok) return done(result);
+            showSalesStatus(result.error || 'Something went wrong. Please try again.', true);
+        } catch {
+            showSalesStatus('Could not reach the site. Please try again.', true);
+        } finally {
+            button.disabled = false;
+        }
+    }
+
+    for (const button of document.querySelectorAll('.sale-announce')) {
+        button.addEventListener('click', () => {
+            const { order, buyer } = button.dataset;
+            if (!window.confirm(`Announce order #${order} by ${buyer} in Discord again?`)) return;
+            sendSales(button, `/api/admin/sales/${order}/announce`, () => showSalesStatus(`Order #${order} was announced in Discord.`));
+        });
+    }
+
+    document.getElementById('sales_fees')?.addEventListener('click', (event) => {
+        showSalesStatus('Asking PayPal. This can take a moment.');
+        sendSales(event.currentTarget, '/api/admin/sales/fees', ({ found, missing }) => {
+            if (found) window.location.reload();
+            else showSalesStatus(`PayPal had no fee for ${missing} orders. They may have been paid with a different PayPal account or mode.`, true);
+        });
+    });
+</script>
+<script src="/js/refunds.js"></script>

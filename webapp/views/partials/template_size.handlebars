@@ -1,0 +1,10 @@
+{{!-- The size of a template. Three units make one square. See gridSize in room_manager.js. --}}
+<div class="col-sm-6 col-md-3">
+    <label for="{{id}}_height" class="form-label">Height</label>
+    <input type="number" id="{{id}}_height" name="room_height" class="form-control" value="{{room.room_height}}" min="1" max="600" required>
+</div>
+<div class="col-sm-6 col-md-3">
+    <label for="{{id}}_width" class="form-label">Width</label>
+    <input type="number" id="{{id}}_width" name="room_width" class="form-control" value="{{room.room_width}}" min="1" max="600" required>
+</div>
+<div class="col-md-6 align-self-end text-body-secondary small pb-2">Every 3 units is one square. <strong class="grid-size"></strong></div>

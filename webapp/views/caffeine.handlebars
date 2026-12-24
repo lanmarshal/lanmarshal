@@ -1,0 +1,77 @@
+<link rel="stylesheet" type="text/css" href="/css/caffeine.css">
+<script src="/js/people.js"></script>
+<script src="/js/send.js"></script>
+<script src="/js/caffeine.js"></script>
+
+<div class="container py-3" style="max-width: 1100px;">
+<div class="caffeine">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+        <h2 class="mb-0">Caffeine Log</h2>
+        {{#if isStaff}}<a class="btn btn-sm btn-caffeine-line" href="/admin/caffeine">Manage</a>{{/if}}
+    </div>
+    <p class="dim">Had something with caffeine in it? Log it here. You are on the honor system, and everyone can see the log.
+        Log what you would have had anyway: <strong>never drink more to climb the list.</strong></p>
+
+    <div id="caffeine_problem" class="level-2 mb-3" role="alert" hidden></div>
+    <div role="status"><div id="caffeine_added" class="mb-3" hidden></div></div>
+    <div id="caffeine_me" hidden>
+        You: <strong id="caffeine_day"></strong> in the last 24 hours. <a id="caffeine_mine">Your log</a>
+        <div id="caffeine_advice"></div>
+    </div>
+
+    {{#if canAdd}}
+    <div id="caffeine_again" class="mb-3" hidden>
+        <span class="dim">Same again?</span>
+        <div class="d-flex flex-wrap gap-2 mt-1"></div>
+    </div>
+    <form id="caffeine_form" class="row g-2 align-items-end mb-4">
+        <div class="col-md-5">
+            <label for="caffeine_drink" class="form-label mb-1">Drink</label>
+            <select id="caffeine_drink" name="drink" class="form-select" required><option value="">Choose…</option></select>
+        </div>
+        <div class="col-7 col-md-3">
+            <label for="caffeine_size" class="form-label mb-1">Size of each</label>
+            <div class="input-group">
+                <input type="number" id="caffeine_size" name="size" class="form-control" min="0.1" step="any" required>
+                <select name="unit" class="form-select" aria-label="Unit"><option value="oz">oz</option><option value="ml">mL</option></select>
+            </div>
+        </div>
+        <div class="col-5 col-md-2">
+            <label for="caffeine_quantity" class="form-label mb-1">How many</label>
+            <select id="caffeine_quantity" name="quantity" class="form-select">{{#each quantities}}<option>{{this}}</option>{{/each}}</select>
+        </div>
+        <div class="col-md-2"><button type="submit" id="caffeine_add" class="btn btn-caffeine w-100">Add</button></div>
+        <div class="col-12 small dim">Up to {{limits.MAX_QUANTITY}} drinks in {{limits.QUANTITY_MINUTES}} minutes. <span id="caffeine_total"></span></div>
+    </form>
+    {{/if}}
+    {{#if reason.login}}<p><a href="/auth/steam">Log in with Steam</a> to add your drinks.</p>{{/if}}
+    {{#if reason.ticket}}<p>You need a {{#if site.features.store}}<a href="/store">ticket</a>{{else}}ticket{{/if}} for this event to add your drinks.</p>{{/if}}
+    {{#if reason.early}}<p>Opens when the event starts{{#if gatheringStart}}: <time data-long datetime="{{isoDate gatheringStart}}"></time>{{/if}}.</p>{{/if}}
+    {{#if reason.over}}<p>The event is over. These are the final standings.</p>{{/if}}
+
+    <h3 class="h5">Standings</h3>
+    <div id="caffeine_table" class="table-responsive" hidden>
+        <table class="table align-middle">
+            <thead><tr><th class="number">#</th><th>Name</th><th class="number">Total</th><th class="number">mg / hour</th><th class="number">Last 24 h</th><th class="number">Drinks</th><th>Last one</th></tr></thead>
+            <tbody id="caffeine_standings"></tbody>
+        </table>
+    </div>
+    <p id="caffeine_none" class="dim" hidden>Nobody has logged anything yet.</p>
+
+    <div class="row g-4 mt-1">
+        <div id="caffeine_top_box" class="col-md-5" hidden>
+            <h3 class="h5">Top Drinks</h3>
+            <ol id="caffeine_top" class="mb-0"></ol>
+        </div>
+        <div class="col-md-7">
+            <h3 class="h5">Know Your Limit</h3>
+            <ul class="list-unstyled small mb-2">
+                {{#each levels}}<li class="level-{{this.level}}">{{this.mg}} mg in 24 hours: {{this.label}}</li>{{/each}}
+            </ul>
+            <p class="small dim mb-0">This is for most healthy adults. Teenagers, and anyone who is pregnant or has a heart condition, should have much less. The amounts are estimates, so check the can.</p>
+        </div>
+    </div>
+</div>
+</div>
+
+<script>document.addEventListener('DOMContentLoaded', () => showCaffeine({{{caffeineJSON}}}));</script>

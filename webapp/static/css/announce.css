@@ -1,0 +1,149 @@
+.idea {
+    border-left-width: 4px;
+    width: 100%;
+}
+.ideas {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr));
+    gap: 0.5rem;
+}
+.color-swatch {
+    width: 2.25rem;
+    height: 2.25rem;
+    border: 2px solid transparent;
+    border-radius: 0.375rem;
+}
+.color-swatch[aria-pressed="true"] {
+    border-color: var(--bs-body-color);
+}
+#card_color {
+    width: 3rem;
+}
+#card_emoji .btn {
+    font-size: 1.15rem;
+    line-height: 1;
+    padding: 0.4rem;
+}
+@media (min-width: 992px) {
+    .preview-side {
+        position: sticky;
+        top: 1rem;
+    }
+}
+
+/* How Discord shows a card, in its dark colors. */
+.discord-preview {
+    padding: 1rem;
+    border-radius: 0.5rem;
+    background: #313338;
+    color: #dbdee1;
+    font-size: 0.95rem;
+    line-height: 1.375;
+    overflow-wrap: anywhere;
+}
+.discord-preview a {
+    color: #00a8fc;
+    text-decoration: none;
+}
+.discord-preview .discord-card {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    column-gap: 1rem;
+    max-width: 32rem;
+    padding: 0.75rem 1rem 1rem 0.75rem;
+    border-left: 4px solid;
+    border-radius: 4px;
+    background: #2b2d31;
+    font-size: 0.875rem;
+}
+.discord-card > .wide {
+    grid-column: 1 / -1;
+}
+.discord-title {
+    font-size: 1rem;
+    font-weight: 600;
+    color: #f2f3f5;
+}
+.discord-title.discord-link {
+    color: #00a8fc;
+}
+.discord-title:not([hidden]) + div {
+    margin-top: 0.5rem;
+}
+.discord-h1, .discord-h2, .discord-h3 {
+    margin-top: 0.5rem;
+    font-weight: 700;
+    color: #f2f3f5;
+}
+.discord-h1 { font-size: 1.5rem; }
+.discord-h2 { font-size: 1.25rem; }
+.discord-h3 { font-size: 1rem; }
+.discord-small, .discord-footer {
+    font-size: 0.75rem;
+    color: #949ba4;
+}
+.discord-footer {
+    margin-top: 0.5rem;
+}
+.discord-quote {
+    padding-left: 0.75rem;
+    border-left: 4px solid #4e5058;
+}
+.discord-item {
+    display: list-item;
+    margin-left: 1.25rem;
+    list-style: disc;
+}
+.discord-time, .discord-preview code {
+    padding: 0 2px;
+    border-radius: 3px;
+    background: #3f4147;
+    color: inherit;
+}
+.discord-spoiler {
+    padding: 0 2px;
+    border-radius: 3px;
+    background: #1e1f22;
+    color: #1e1f22;
+}
+.discord-spoiler:hover {
+    color: inherit;
+}
+.discord-mention {
+    padding: 0 2px;
+    border-radius: 3px;
+    background: #3c4270;
+    color: #c9cdfb;
+}
+.discord-fields {
+    display: grid;
+    grid-auto-columns: 1fr;
+    grid-auto-flow: column;
+    gap: 0.5rem;
+    margin-top: 0.5rem;
+}
+.discord-field-name {
+    font-weight: 600;
+    color: #f2f3f5;
+}
+.discord-thumbnail {
+    max-width: 80px;
+    max-height: 80px;
+    border-radius: 4px;
+}
+.discord-image {
+    max-width: 100%;
+    max-height: 20rem;
+    margin-top: 1rem;
+    border-radius: 4px;
+}
+.discord-preview a.discord-button {
+    display: inline-block;
+    margin: 0.5rem 0.5rem 0 0;
+    padding: 0.4rem 1rem;
+    border-radius: 0.5rem;
+    background: #4e5058;
+    color: #fff;
+    font-size: 0.875rem;
+    font-weight: 500;
+}

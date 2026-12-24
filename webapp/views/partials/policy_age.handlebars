@@ -1,0 +1,9 @@
+{{!-- Whether someone needs the signed waiver. Used in the cart and on the policy page. --}}
+<div class="form-check">
+    <input type="radio" name="policy_age" id="policy_adult" value="adult" class="form-check-input">
+    <label for="policy_adult" class="form-check-label">I will be 18 or older at the event</label>
+</div>
+<div class="form-check mb-3">
+    <input type="radio" name="policy_age" id="policy_minor" value="minor" class="form-check-input">
+    <label for="policy_minor" class="form-check-label">I will be under 18, and will bring the {{> waiver_link}} filled out and signed by my legal guardian</label>
+</div>

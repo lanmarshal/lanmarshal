@@ -1,0 +1,122 @@
+<script src="/js/people.js"></script>
+<style>
+    .discord-card {
+        background: linear-gradient(135deg, #5865f2, #3b44b8);
+        color: #fff;
+        border-radius: 0.75rem;
+    }
+    .discord-button {
+        --bs-btn-bg: #fff;
+        --bs-btn-color: #3b44b8;
+        --bs-btn-hover-bg: #e6e8ff;
+        --bs-btn-hover-color: #3b44b8;
+        --bs-btn-active-bg: #d5d8ff;
+        --bs-btn-active-color: #3b44b8;
+        font-weight: 600;
+    }
+    .discord-dot {
+        display: inline-block;
+        width: 0.7rem;
+        height: 0.7rem;
+        border-radius: 50%;
+        background: #3ddc84;
+    }
+    .discord-avatar {
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        background: #2b2d31;
+    }
+</style>
+
+<div class="container py-3" style="max-width: 960px;">
+    <div class="discord-card text-center p-4 p-md-5 mb-4">
+        <i class="fa-brands fa-discord mb-3" style="font-size: 4rem;" aria-hidden="true"></i>
+        <h1 class="h2 mb-2">Join Us on Discord</h1>
+        <p class="fs-5 mb-3">Hang out with us between events, and stay in touch at the LAN.</p>
+        <a class="btn btn-lg discord-button" href="/discord" target="_blank" rel="noopener">Join Our Discord</a>
+        <div id="discord_online" class="mt-3" hidden><span class="discord-dot" aria-hidden="true"></span> <span></span></div>
+    </div>
+
+    <div class="row g-3 mb-4">
+        <div class="col-md-4"><div class="card h-100"><div class="card-body">
+            <h2 class="h5"><i class="fa-solid fa-gamepad fa-fw" aria-hidden="true"></i> Play Together</h2>
+            <p class="mb-0 text-body-secondary">Find people for a game, vote in polls and talk in voice channels, all year round.</p>
+        </div></div></div>
+        <div class="col-md-4"><div class="card h-100"><div class="card-body">
+            <h2 class="h5"><i class="fa-solid fa-life-ring fa-fw" aria-hidden="true"></i> Get Help</h2>
+            <p class="mb-0 text-body-secondary">Trouble with your PC or the network at the event? {{#if contact_channel}}Ask in {{contact_channel}}.{{else}}Ask there, and someone can help you.{{/if}}</p>
+        </div></div></div>
+        {{#if site.features.tournaments}}<div class="col-md-4"><div class="card h-100"><div class="card-body">
+            <h2 class="h5"><i class="fa-solid fa-trophy fa-fw" aria-hidden="true"></i> Tournaments</h2>
+            <p class="mb-0 text-body-secondary">Follow the matches, talk with your team and cheer on your friends.</p>
+        </div></div></div>{{/if}}
+    </div>
+
+    {{#if canLink}}
+    <section class="card mb-4">
+        <div class="card-body">
+            <h2 class="h5">Link Your Account <span class="badge text-bg-secondary">Optional</span></h2>
+            <p class="mb-2">Anyone can join our Discord and chat without this. If you link your Discord account to this site, you also get:</p>
+            {{> discord_features}}
+            {{#if linked}}<a class="btn btn-sm btn-outline-primary" href="/profile#discord">Your Account Is Linked</a>
+            {{else}}{{#if steamID}}<a class="btn btn-sm btn-primary" href="/profile#discord">Link Discord</a>
+            {{else}}<a class="btn btn-sm btn-primary" href="/auth/steam">Log In to Link Discord</a>{{/if}}{{/if}}
+        </div>
+    </section>
+    {{/if}}
+
+    <section id="discord_voice" class="mb-4" hidden>
+        <h2 class="h4">In Voice Now</h2>
+        <div class="row g-3"></div>
+    </section>
+    <section id="discord_people" hidden>
+        <h2 class="h4">Online Now</h2>
+        <div class="d-flex flex-wrap align-items-center gap-2"></div>
+    </section>
+</div>
+
+<script>
+    // Who is online. Without an answer, the rest of the page still works.
+    (async () => {
+        const get = (id) => document.getElementById(id);
+
+        function avatar(person) {
+            const image = make('img', 'discord-avatar');
+            Object.assign(image, { src: person.avatar, alt: person.name, title: person.name, loading: 'lazy' });
+            image.addEventListener('error', () => image.remove()); // some browsers block Discord's pictures
+            return image;
+        }
+
+        function room({ name, people }) {
+            const body = make('div', 'card-body');
+            const title = make('h3', 'h6 text-break');
+            const icon = make('i', 'fa-solid fa-volume-high fa-fw me-1');
+            icon.setAttribute('aria-hidden', 'true');
+            title.append(icon, name);
+            body.append(title, ...people.map((person) => {
+                const row = make('div', 'd-flex align-items-center gap-2 mt-2');
+                const image = avatar(person);
+                image.alt = ''; // the name is next to it
+                row.append(image, make('span', 'text-break', person.name));
+                return row;
+            }));
+            const card = make('div', 'card h-100');
+            card.append(body);
+            const column = make('div', 'col-sm-6 col-lg-4');
+            column.append(card);
+            return column;
+        }
+
+        const { online, rooms, people } = await fetch('/api/discord').then((response) => response.json()).catch(() => ({}));
+        if (!online) return;
+        get('discord_online').lastElementChild.textContent = `${online} ${online === 1 ? 'person' : 'people'} online now`;
+        get('discord_online').hidden = false;
+        get('discord_voice').hidden = !rooms.length;
+        get('discord_voice').querySelector('.row').replaceChildren(...rooms.map(room));
+        get('discord_people').hidden = !people.length;
+        const list = get('discord_people').querySelector('div');
+        list.replaceChildren(...people.map(avatar));
+        if (online > people.length) list.append(make('span', 'text-body-secondary', `and ${online - people.length} more`));
+    })();
+</script>

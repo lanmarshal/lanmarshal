@@ -1,0 +1,90 @@
+<script src="/js/send.js"></script>
+<script src="/js/backup.js"></script>
+<div class="container py-3" style="max-width: 900px;">
+    <h3>Backup and Restore</h3>
+    <p class="text-body-secondary">For moving to another server, or going back when something went wrong. Only super admins can open this page.</p>
+    <div id="backup_last" class="alert py-2" hidden></div>
+    <div id="backup_nightly" class="alert alert-warning py-2" role="alert" hidden></div>
+    <div id="backup_problem" class="alert alert-danger py-2" role="alert" hidden></div>
+    <div id="backup_busy" class="alert alert-info py-2" role="status" hidden><span class="spinner-border spinner-border-sm me-2" aria-hidden="true"></span><span id="backup_busy_text"></span></div>
+
+    <section id="review" class="card border-warning mb-4" hidden>
+        <div class="card-body">
+            <h4 class="h5">Restore This Backup?</h4>
+            <p id="review_date" class="mb-2"></p>
+            <div class="table-responsive border rounded mb-3">
+                <table class="table align-middle mb-0">
+                    <thead><tr><th></th><th class="text-end">Now</th><th class="text-end">After restoring</th></tr></thead>
+                    <tbody id="review_counts"></tbody>
+                </table>
+            </div>
+            <ul id="review_notes"></ul>
+            <div id="review_settings" class="border rounded p-3 mb-3" hidden>
+                <div class="form-check">
+                    <input type="checkbox" id="review_env" class="form-check-input" checked>
+                    <label for="review_env" class="form-check-label">Also restore the settings and keys (.env)</label>
+                </div>
+                <div id="review_changes" class="form-text text-break"></div>
+            </div>
+            <form id="review_form">
+                <label for="review_confirm" class="form-label">Everything on the site now is replaced. Type RESTORE to go ahead.</label>
+                <div class="d-flex flex-wrap gap-2">
+                    <input type="text" id="review_confirm" class="form-control" style="max-width: 12rem;" autocomplete="off" required>
+                    <button type="submit" class="btn btn-danger" data-busy>Restore and Restart</button>
+                    <button type="button" id="review_cancel" class="btn btn-secondary" data-busy>Cancel</button>
+                </div>
+            </form>
+        </div>
+    </section>
+
+    <section class="card mb-4">
+        <div class="card-body">
+            <h4 class="h5">Full Backup</h4>
+            <p>Everything in one file: the database, all pictures, signed waivers, and the settings and keys in <code>.env</code>. Nobody can open it without the password, not even you, so write it down somewhere safe.</p>
+            <form id="full_form" class="row g-2 align-items-end">
+                <div class="col-sm-4">
+                    <label for="full_password" class="form-label">Password</label>
+                    <input type="password" id="full_password" class="form-control" minlength="{{MIN_PASSWORD}}" maxlength="200" autocomplete="new-password" required>
+                </div>
+                <div class="col-sm-4">
+                    <label for="full_again" class="form-label">Password again</label>
+                    <input type="password" id="full_again" class="form-control" maxlength="200" autocomplete="new-password" required>
+                </div>
+                <div class="col-sm-4"><button type="submit" class="btn btn-primary" data-busy>Make a Full Backup</button></div>
+                <div class="form-text">At least {{MIN_PASSWORD}} characters. A few random words are easy to write down and hard to guess.</div>
+            </form>
+            <div id="full_ready" class="alert alert-success d-flex flex-wrap justify-content-between align-items-center gap-2 mt-3 mb-0" hidden>
+                <span>Your backup is ready. <span id="full_about"></span> It is removed from the server after an hour.</span>
+                <a id="full_download" class="btn btn-success">Download</a>
+            </div>
+        </div>
+    </section>
+
+    <section class="card mb-4">
+        <div class="card-body">
+            <h4 class="h5">Restore from a File</h4>
+            <p>Choose a full backup that you downloaded here. The site checks it first, and shows what would change. Nothing is replaced until you confirm it.</p>
+            <form id="upload_form" class="row g-2 align-items-end">
+                <div class="col-sm-5">
+                    <label for="upload_file" class="form-label">Backup</label>
+                    <input type="file" id="upload_file" class="form-control" accept=".lanbackup,.fitesbackup" required>
+                </div>
+                <div class="col-sm-4">
+                    <label for="upload_password" class="form-label">Its password</label>
+                    <input type="password" id="upload_password" class="form-control" maxlength="200" autocomplete="off" required>
+                </div>
+                <div class="col-sm-3"><button type="submit" class="btn btn-primary" data-busy>Upload and Check</button></div>
+            </form>
+        </div>
+    </section>
+
+    <h4 class="h5">Automatic Backups</h4>
+    <p class="text-body-secondary">The site makes one every night and keeps the last 5. It also makes one right before every restore, and keeps the last 2 of those. They can't be downloaded, and don't have the settings and keys in them. They are on the same server, so make a full backup now and then too.</p>
+    <div class="table-responsive border rounded">
+        <table class="table align-middle mb-0">
+            <thead><tr><th>Made</th><th>Why</th><th class="text-end">Size</th><th class="text-end">Actions</th></tr></thead>
+            <tbody id="automatic_list"></tbody>
+        </table>
+    </div>
+</div>
+<script>document.addEventListener('DOMContentLoaded', () => backupPage({{{backupJSON}}}));</script>

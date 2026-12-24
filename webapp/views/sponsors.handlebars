@@ -1,0 +1,32 @@
+<script src="/js/sponsor_banner.js"></script>
+<div class="container-sm">
+    <table class="table" border="1" id="sponsors_table" name="sponsors_table">
+        <thead>
+            <tr>
+                <th width="80%">A Huge Thank You to All Our Sponsors!</th>
+            </tr>
+        </thead>
+        <tbody></tbody>
+    </table>
+</div>
+
+<script>
+    $(document).ready(function () {
+        const shuffle = sponsorShuffler(); // made once, so searching keeps the order
+        $('#sponsors_table').DataTable({
+            processing: true,
+            serverSide: true,
+            ajax: {
+                url: '/api/sponsorsdata',
+                dataSrc: ({ aaData }) => shuffle(aaData),
+            },
+            paging: false,
+            ordering: false,
+            columns: [{
+                data: 'banner',
+                render: () => '',
+                createdCell: (cell, banner, sponsor) => cell.replaceChildren(sponsorBanner(sponsor)),
+            }],
+        });
+    });
+</script>

@@ -1,0 +1,689 @@
+/* The big screen. 1rem is a hundredth of the width of a wide screen, so everything grows with it. */
+:root {
+    --coal: #14161a;
+    --steel: #262b32;
+    --bone: #f4efe3;
+    --dim: #a9b0b9;
+    --hazard: var(--accent);
+    --bar: 4.6rem;
+    font-size: min(1vw, 1.7778vh);
+}
+*, *::before, *::after {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+[hidden] {
+    display: none !important;
+}
+body {
+    height: 100vh;
+    overflow: hidden;
+    background: var(--coal);
+    color: var(--bone);
+    font-family: "Saira Variable", "Arial Narrow", sans-serif;
+    font-size: 2rem;
+    line-height: 1.2;
+    cursor: none;
+}
+body.awake {
+    cursor: auto;
+}
+ol {
+    list-style: none;
+}
+h1 {
+    font-weight: 850;
+    font-stretch: 125%;
+    line-height: 1;
+    text-wrap: balance;
+    overflow-wrap: anywhere;
+}
+
+/* ---- Slides ---- */
+.screen-slide {
+    position: absolute;
+    inset: 0 0 var(--bar);
+    display: flex;
+    flex-direction: column;
+    gap: 2.4rem;
+    padding: 3.6rem 5rem 3rem;
+    overflow: hidden;
+    background: var(--coal);
+}
+.screen-slide.bright {
+    background: var(--hazard);
+    color: var(--coal);
+}
+.screen-header {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 3rem;
+}
+.screen-header p {
+    flex: none;
+    max-width: 40%;
+    color: var(--hazard);
+    font-size: 2.4rem;
+    font-weight: 600;
+    text-align: right;
+}
+.screen-back {
+    position: absolute;
+    right: -22rem;
+    top: 50%;
+    width: 74rem;
+    height: 74rem;
+    margin-top: -37rem;
+    fill: #1b1e23;
+    animation: screen-turn 150s linear infinite;
+}
+.bright .screen-back {
+    fill: color-mix(in srgb, var(--hazard) 94%, #000);
+}
+.screen-slide > :not(.screen-back) {
+    position: relative;
+}
+@keyframes screen-turn {
+    to { transform: rotate(360deg); }
+}
+
+/* Waits until the slide is being uncovered. */
+.screen-in {
+    animation: screen-in 0.75s cubic-bezier(0.16, 1, 0.3, 1) both paused;
+    animation-delay: calc(var(--i) * 80ms);
+}
+.on .screen-in {
+    animation-play-state: running;
+}
+@keyframes screen-in {
+    from { opacity: 0; transform: translateX(-6rem); }
+}
+
+/* ---- Countdown and winners ---- */
+.screen-slide > .screen-welcome {
+    margin: auto 0;
+}
+.screen-place {
+    margin-top: 1.6rem;
+    font-size: 3.2rem;
+    font-weight: 600;
+}
+.screen-place + .screen-name {
+    margin-top: 1.6rem;
+}
+.screen-until {
+    margin-top: 4rem;
+    font-size: 3rem;
+    font-weight: 700;
+}
+.screen-digits {
+    display: flex;
+    gap: 1.4rem;
+    margin-top: 1rem;
+}
+.screen-digits div {
+    min-width: 15rem;
+    padding: 1.2rem 1.6rem 1.4rem;
+    background: var(--coal);
+    color: var(--bone);
+    font-size: 2rem;
+    font-weight: 500;
+    text-align: center;
+}
+.screen-digits b {
+    display: block;
+    color: var(--hazard);
+    font-size: 9rem;
+    font-weight: 800;
+    font-stretch: 110%;
+    font-variant-numeric: tabular-nums;
+    line-height: 1;
+}
+/* Who sponsors a tournament, on a line of its own. */
+.screen-sponsor {
+    display: block;
+    overflow: hidden;
+    font-size: 2.4rem;
+    font-weight: 500;
+    line-height: 1.3;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+.screen-podium {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem 4rem;
+    margin-top: 4rem;
+    font-size: 3.4rem;
+    font-weight: 600;
+}
+.screen-podium b {
+    margin-right: 1rem;
+    padding: 0.2rem 1rem;
+    background: var(--coal);
+    color: var(--hazard);
+}
+
+/* ---- Lists ---- */
+.screen-list {
+    display: grid;
+    flex: 1;
+    grid-auto-rows: minmax(0, 6.6rem);
+    gap: 0.9rem;
+    min-height: 0;
+}
+.screen-list li {
+    display: grid;
+    grid-template-columns: 17rem minmax(0, 1fr) minmax(0, 22rem);
+    align-items: center;
+    gap: 2rem;
+    padding: 0 2rem;
+    background: var(--steel);
+}
+.screen-list li.now {
+    background: var(--hazard);
+    color: var(--coal);
+}
+.screen-time {
+    color: var(--kind);
+    font-size: 2.9rem;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+}
+.now .screen-time {
+    color: inherit;
+}
+.screen-time small {
+    margin-right: 0.8rem;
+    font-size: 2rem;
+    font-weight: 500;
+}
+.screen-title {
+    display: -webkit-box;
+    overflow: hidden;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    font-size: 2.9rem;
+    font-weight: 700;
+    line-height: 1.1;
+    overflow-wrap: anywhere;
+}
+.screen-title small {
+    margin-left: 1.4rem;
+    color: var(--dim);
+    font-size: 2rem;
+    font-weight: 500;
+}
+.screen-side {
+    overflow: hidden;
+    color: var(--dim);
+    font-size: 2rem;
+    text-align: right;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+.screen-side strong {
+    display: block;
+    overflow: hidden;
+    color: var(--bone);
+    font-size: 2.3rem;
+    font-weight: 700;
+    text-overflow: ellipsis;
+}
+.now .screen-side, .now .screen-side strong, .now .screen-title small {
+    color: inherit;
+}
+.screen-tournaments .screen-list li {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 32rem);
+}
+.screen-table .screen-list li {
+    grid-template-columns: 4rem minmax(0, 1fr) minmax(0, 32rem);
+}
+.screen-list.dense {
+    grid-auto-rows: minmax(0, 4.5rem);
+    gap: 0.5rem;
+}
+.screen-list.dense .screen-title {
+    font-size: 2.5rem;
+    -webkit-line-clamp: 1;
+}
+.screen-list.dense .screen-side {
+    display: flex;
+    align-items: baseline;
+    justify-content: flex-end;
+    gap: 1.6rem;
+    font-size: 1.7rem;
+}
+.screen-rank {
+    color: var(--hazard);
+    font-size: 2.8rem;
+    font-weight: 800;
+}
+.screen-chips {
+    display: grid;
+    grid-template-columns: repeat(var(--columns), minmax(0, 1fr));
+    gap: 0.9rem;
+}
+.screen-chips li {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 0.9rem 1.4rem;
+    background: var(--steel);
+    font-size: 2.6rem;
+    font-weight: 650;
+}
+.screen-chips span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+.screen-chips b {
+    color: var(--hazard);
+}
+.screen-chips.dense {
+    gap: 0.5rem;
+}
+.screen-chips.dense li {
+    padding: 0.25rem 1rem;
+    font-size: 1.7rem;
+}
+
+/* ---- Screenshots of high scores ---- */
+.screen-shots {
+    display: grid;
+    flex: 1;
+    grid-template-columns: 2fr 1fr;
+    grid-template-rows: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 1.4rem;
+    min-height: 0;
+}
+.screen-shots figure:first-child {
+    grid-row: 1 / -1;
+}
+.screen-shots.count-1 figure {
+    grid-column: 1 / -1;
+}
+.screen-shots.count-2 figure {
+    grid-row: 1 / -1;
+}
+.screen-shots.count-2 {
+    grid-template-columns: 1fr 1fr;
+}
+.screen-shots.many {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.screen-shots.many.one-row {
+    grid-template-rows: minmax(0, 1fr);
+}
+.screen-shots.many figure:first-child {
+    grid-row: auto;
+}
+.screen-shots figcaption :empty {
+    display: none;
+}
+.screen-shots figure {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    min-height: 0;
+    background: var(--steel);
+}
+.screen-shots img {
+    flex: 1;
+    width: 100%;
+    min-height: 0;
+    background: #0c0d0f;
+    object-fit: contain;
+}
+.screen-shots figcaption {
+    display: flex;
+    align-items: center;
+    gap: 1.2rem;
+    padding: 0.5rem 1.4rem;
+    font-size: 2.1rem;
+    font-weight: 700;
+}
+.screen-shots:not(.many) figure:first-child figcaption {
+    background: var(--hazard);
+    color: var(--coal);
+    font-size: 3rem;
+}
+.screen-shots span {
+    flex: 1;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+.screen-shots strong {
+    font-variant-numeric: tabular-nums;
+}
+
+/* ---- Sponsors ---- */
+.screen-sponsors {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 2rem;
+    margin: auto 0;
+}
+.screen-sponsors.few {
+    grid-template-columns: 52rem;
+    justify-content: center;
+}
+.screen-sponsors li {
+    aspect-ratio: 1170 / 230;
+    min-width: 0;
+}
+.screen-sponsors li > div {
+    height: 100%;
+}
+.screen-sponsors img {
+    display: block;
+    height: 100% !important; /* a banner in another shape stays inside its place */
+    object-fit: contain;
+}
+
+/* ---- Brackets ---- */
+.screen-bracket {
+    flex: 1;
+    min-height: 0;
+}
+.screen-bracket svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+}
+.screen-bracket path {
+    fill: none;
+    stroke: #59616c;
+    stroke-width: 0.25rem;
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;
+}
+.screen-bracket path.won {
+    stroke: var(--hazard);
+}
+.on .screen-bracket path {
+    animation: screen-draw 0.6s ease-in-out forwards;
+    animation-delay: calc(var(--i) * 160ms + 200ms);
+}
+@keyframes screen-draw {
+    to { stroke-dashoffset: 0; }
+}
+.screen-match {
+    position: absolute;
+    display: grid;
+    grid-template-rows: 1fr 1fr;
+    padding-left: 1.7em;
+    background: var(--steel);
+}
+.screen-match.ready {
+    box-shadow: 0 0 0 0.3rem var(--hazard);
+}
+.screen-number {
+    position: absolute;
+    inset: 0 auto 0 0;
+    display: grid;
+    place-items: center;
+    width: 1.7em;
+    background: #363d47;
+    font-weight: 600;
+}
+.screen-match.ready .screen-number {
+    background: var(--hazard);
+    color: var(--coal);
+}
+.screen-match div {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5em;
+    min-width: 0;
+    min-height: 0;
+    padding: 0 0.5em;
+    font-stretch: 85%;
+    font-weight: 650;
+}
+.screen-match div + div {
+    border-top: 0.1rem solid var(--coal);
+}
+.screen-match div span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+.screen-match .unknown {
+    color: var(--dim);
+    font-weight: 400;
+}
+.screen-match .lost {
+    color: var(--dim);
+}
+.screen-match .won {
+    color: var(--hazard);
+}
+.screen-match em {
+    position: absolute;
+    bottom: 100%;
+    left: 0;
+    padding-bottom: 0.3rem;
+    color: var(--dim);
+    font-size: 1.6rem;
+    font-style: normal;
+}
+
+/* ---- Pictures ---- */
+.screen-photos figure {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    background: var(--coal);
+}
+.screen-slide.screen-photos > figure {
+    position: absolute;
+}
+.screen-photos img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+}
+.screen-photos .fills img {
+    object-fit: cover;
+}
+.screen-blur {
+    position: absolute;
+    inset: -4rem;
+    background-position: center;
+    background-size: cover;
+    filter: blur(2.5rem) brightness(0.45);
+}
+.screen-photos figcaption {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    max-width: 80%;
+    padding: 0.8rem 2.6rem 0.8rem 5rem;
+    overflow: hidden;
+    background: var(--coal);
+    font-size: 2rem;
+    font-weight: 600;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+/* ---- Between slides ---- */
+#screen_wipe {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+}
+#screen_wipe path:nth-child(1) { fill: var(--hazard); }
+#screen_wipe path:nth-child(2) { fill: var(--bone); }
+#screen_wipe path:nth-child(3) { fill: #0c0d0f; }
+#screen_mark {
+    position: fixed;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2.4rem;
+    padding: 0 6rem;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s;
+}
+#screen_mark svg {
+    width: 20rem;
+    height: 20rem;
+    fill: var(--hazard);
+    transform: rotate(-240deg) scale(0.3);
+}
+#screen_mark p {
+    font-weight: 850;
+    font-stretch: 125%;
+    line-height: 1;
+    text-align: center;
+    overflow-wrap: anywhere;
+    clip-path: inset(0 100% 0 0);
+}
+#screen_mark.on {
+    opacity: 1;
+}
+#screen_mark.on svg {
+    transform: none;
+    transition: transform 1s cubic-bezier(0.16, 1, 0.3, 1);
+}
+#screen_mark.on p {
+    clip-path: inset(0);
+    transition: clip-path 0.6s 0.2s cubic-bezier(0.7, 0, 0.2, 1);
+}
+
+/* ---- The bar at the bottom ---- */
+#screen_bar {
+    position: fixed;
+    inset: auto 0 0;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 2fr) minmax(0, 1fr);
+    align-items: center;
+    gap: 2rem;
+    height: var(--bar);
+    padding: 0 5rem;
+    background: #0c0d0f;
+    font-size: 2rem;
+    font-weight: 600;
+    white-space: nowrap;
+}
+#screen_event {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+}
+#screen_event svg {
+    flex: none;
+    width: 2.8rem;
+    height: 2.8rem;
+    fill: var(--hazard);
+}
+#screen_event span, #screen_next {
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+#screen_next {
+    text-align: center;
+}
+#screen_clock {
+    font-size: 2.6rem;
+    font-weight: 750;
+    font-variant-numeric: tabular-nums;
+    text-align: right;
+}
+
+/* ---- Controls. These are for someone at the computer, so they don't grow with the screen. ---- */
+#screen_controls {
+    position: fixed;
+    top: 16px;
+    right: 16px;
+    width: 340px;
+    max-width: calc(100vw - 32px);
+    padding: 16px;
+    background: #0c0d0f;
+    border: 1px solid #59616c;
+    font-size: 15px;
+    line-height: 1.4;
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 0.2s, visibility 0.2s;
+}
+.awake #screen_controls, #screen_controls:focus-within {
+    opacity: 1;
+    visibility: visible;
+}
+.screen-buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+#screen_controls button {
+    padding: 8px 14px;
+    background: var(--hazard);
+    border: 0;
+    color: var(--coal);
+    font: inherit;
+    font-weight: 700;
+    cursor: pointer;
+}
+#screen_controls button:hover {
+    background: var(--bone);
+}
+#screen_controls :focus-visible {
+    outline: 3px solid var(--bone);
+    outline-offset: 2px;
+}
+#screen_controls fieldset {
+    margin: 14px 0;
+    border: 0;
+}
+#screen_controls legend {
+    margin-bottom: 4px;
+    font-weight: 700;
+}
+#screen_controls label {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 4px 0;
+    cursor: pointer;
+}
+#screen_controls input {
+    width: 18px;
+    height: 18px;
+    accent-color: var(--hazard);
+}
+#screen_controls p {
+    margin-top: 6px;
+    color: var(--dim);
+    font-size: 13px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .screen-back, .screen-in, .on .screen-bracket path {
+        animation: none;
+    }
+    .screen-bracket path {
+        stroke-dashoffset: 0;
+    }
+    #screen_mark svg, #screen_mark p {
+        transform: none;
+        clip-path: none;
+        transition: none;
+    }
+}

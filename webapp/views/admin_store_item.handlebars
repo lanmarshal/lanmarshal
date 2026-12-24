@@ -1,0 +1,186 @@
+<script src="/js/admin_forms.js"></script>
+<div class="container py-3" style="max-width: 900px;">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-3">
+        <h3 class="mb-0">{{#if item}}{{item.name}} <span class="badge fs-6 align-middle text-bg-{{item.status.style}}">{{item.status.label}}</span>{{else}}New Item{{/if}}</h3>
+        <div class="d-flex gap-2">
+            {{#if item}}<a href="/store/item/{{item.id}}" class="btn btn-outline-primary">Preview</a>{{/if}}
+            <a href="/admin/store" class="btn btn-outline-secondary">Back to Store Manager</a>
+        </div>
+    </div>
+    {{#if problem}}<div class="alert alert-danger py-2" role="alert">Not saved. {{problem}}.</div>{{/if}}
+    {{#if saved}}<div class="alert alert-success py-2" role="status">Saved.</div>{{/if}}
+
+    <form method="POST" action="/admin/store/{{#if item}}{{item.id}}{{else}}new{{/if}}" class="card mb-4" id="item_details">
+        <div class="card-body">
+            <h5 class="card-title">Details</h5>
+            <div class="row g-3">
+                <div class="col-md-8">
+                    <label for="item_name" class="form-label">Name</label>
+                    <input type="text" id="item_name" name="name" class="form-control" value="{{values.name}}" maxlength="255" required>
+                </div>
+                <div class="col-md-4">
+                    <label for="item_price" class="form-label">Regular price</label>
+                    <div class="input-group"><span class="input-group-text">$</span><input type="number" id="item_price" name="base_price" class="form-control" value="{{values.base_price}}" min="0" max="999999" step="0.01" required></div>
+                </div>
+                <div class="col-12">
+                    <label for="item_description" class="form-label">Description</label>
+                    <textarea id="item_description" name="description" class="form-control" rows="2">{{values.description}}</textarea>
+                </div>
+                <div class="col-12 d-flex align-items-end gap-3">
+                    <div class="flex-grow-1">
+                        <label for="item_image" class="form-label">Picture <span class="text-body-secondary">(web address)</span></label>
+                        <input type="text" id="item_image" name="image" class="form-control" value="{{values.image}}" maxlength="255">
+                    </div>
+                    <img id="item_image_preview" alt="" class="rounded border flex-shrink-0" style="width: 72px; height: 72px; object-fit: contain;" hidden>
+                </div>
+                <div class="col-md-6">
+                    <label for="item_event" class="form-label">Sold at</label>
+                    <select id="item_event" name="gathering_id" class="form-select">
+                        {{#each events}}
+                        <option value="{{this.id}}" {{#equal this.id ../values.gathering_id}}selected{{/equal}}>{{this.name}}</option>
+                        {{/each}}
+                    </select>
+                </div>
+                <div class="{{#if item}}col-6 col-md-3{{else}}col-md-6{{/if}}">
+                    <label for="item_start" class="form-label">How many to sell</label>
+                    <input type="number" id="item_start" name="quantity_start" class="form-control" value="{{values.quantity_start}}" min="0" step="1" required>
+                </div>
+                {{#if item}}
+                <div class="col-6 col-md-3">
+                    <label for="item_left" class="form-label">Left</label>
+                    <input type="number" id="item_left" name="quantity_left" class="form-control" value="{{values.quantity_left}}" min="0" step="1" required>
+                    <input type="hidden" name="quantity_left_was" value="{{item.quantity_left}}">
+                </div>
+                {{/if}}
+                <div class="col-md-6">
+                    <label for="item_sale_start" class="form-label">Sales start</label>
+                    <input type="datetime-local" id="item_sale_start" name="sale_start" class="form-control" data-value="{{isoDate values.sale_start}}" required>
+                </div>
+                <div class="col-md-6">
+                    <label for="item_sale_end" class="form-label">Sales end</label>
+                    <input type="datetime-local" id="item_sale_end" name="sale_end" class="form-control" data-value="{{isoDate values.sale_end}}" required>
+                </div>
+                <div class="col-md-6">
+                    <label for="item_seat" class="form-label">Includes a seat</label>
+                    <select id="item_seat" name="is_seat" class="form-select">
+                        <option value="0">No</option>
+                        <option value="1" {{#if values.is_seat}}selected{{/if}}>Yes</option>
+                    </select>
+                    <div class="form-text">If Yes, each one sold is a ticket for picking a seat.</div>
+                </div>
+                <div class="col-md-6">
+                    <label for="item_visible" class="form-label">Visible</label>
+                    <select id="item_visible" name="visible" class="form-select">
+                        <option value="0">No</option>
+                        <option value="1" {{#if values.visible}}selected{{/if}}>Yes</option>
+                    </select>
+                    <div class="form-text">If Yes, it is in the store between the sale dates.</div>
+                </div>
+            </div>
+            <button type="submit" class="btn btn-primary mt-4">{{#if item}}Save Details{{else}}Save Item{{/if}}</button>
+            {{#unless item}}<span class="text-body-secondary small ms-2">Special prices and extras come next.</span>{{/unless}}
+        </div>
+    </form>
+
+    {{#if item}}
+    <div class="card mb-4">
+        <div class="card-body">
+            <div class="d-flex justify-content-between align-items-center gap-2 mb-1">
+                <h5 class="mb-0">Special Prices</h5>
+                <button type="button" class="btn btn-sm btn-primary" data-toggle-form="new_price" aria-expanded="false" aria-controls="new_price">Add Price</button>
+            </div>
+            <p class="small text-body-secondary">For buying several, or for a limited time. Buyers get the lowest price they qualify for.</p>
+            <form method="POST" action="/admin/store/{{item.id}}/prices" class="border-top py-3" id="new_price" hidden>
+                {{> store_price_fields id="new_price" tier=null}}
+                <div class="d-flex gap-2 mt-3">
+                    <button type="submit" class="btn btn-primary">Save</button>
+                    <button type="button" class="btn btn-outline-secondary" data-cancel-form="new_price">Cancel</button>
+                </div>
+            </form>
+            {{#each prices}}
+            <div class="border-top py-2">
+                <div class="d-flex flex-wrap justify-content-between align-items-center gap-2">
+                    <div>
+                        {{this.label}}: <strong>{{this.price_text}}</strong> each{{#if this.price_until}} <span class="text-body-secondary">until <time datetime="{{isoDate this.price_until}}"></time></span>{{/if}}
+                        {{#if this.ended}}<span class="badge text-bg-secondary">Ended</span>{{/if}}
+                        {{#if this.noEffect}}<div class="small text-warning">Not lower than the regular price of {{../item.price}}, so it changes nothing.</div>{{/if}}
+                    </div>
+                    <div class="d-flex gap-2">
+                        <button type="button" class="btn btn-sm btn-outline-primary" data-toggle-form="price_{{this.id}}" aria-expanded="false" aria-controls="price_{{this.id}}">Edit</button>
+                        <form method="POST" action="/admin/store/{{../item.id}}/prices/{{this.id}}/delete" data-confirm="Delete the price of {{this.price_text}}?">
+                            <button type="submit" class="btn btn-sm btn-outline-danger">Delete</button>
+                        </form>
+                    </div>
+                </div>
+                <form method="POST" action="/admin/store/{{../item.id}}/prices/{{this.id}}" class="py-3" id="price_{{this.id}}" hidden>
+                    {{> store_price_fields id=(concat "price_" this.id) tier=this}}
+                    <div class="d-flex gap-2 mt-3">
+                        <button type="submit" class="btn btn-primary">Save</button>
+                        <button type="button" class="btn btn-outline-secondary" data-cancel-form="price_{{this.id}}">Cancel</button>
+                    </div>
+                </form>
+            </div>
+            {{else}}
+            <p class="border-top pt-2 mb-0 text-body-secondary">None. Everyone pays {{item.price}}.</p>
+            {{/each}}
+        </div>
+    </div>
+
+    <div class="card mb-4">
+        <div class="card-body">
+            <div class="d-flex justify-content-between align-items-center gap-2 mb-1">
+                <h5 class="mb-0">Extras</h5>
+                <button type="button" class="btn btn-sm btn-primary" data-toggle-form="new_extra" aria-expanded="false" aria-controls="new_extra">Add Extra</button>
+            </div>
+            <p class="small text-body-secondary">Things buyers can add to this item, such as space for a second monitor.</p>
+            <form method="POST" action="/admin/store/{{item.id}}/extras" class="border-top py-3" id="new_extra" hidden>
+                {{> store_extra_fields id="new_extra" extra=null}}
+                <div class="d-flex gap-2 mt-3">
+                    <button type="submit" class="btn btn-primary">Save</button>
+                    <button type="button" class="btn btn-outline-secondary" data-cancel-form="new_extra">Cancel</button>
+                </div>
+            </form>
+            {{#each extras}}
+            <div class="border-top py-2">
+                <div class="d-flex flex-wrap justify-content-between align-items-center gap-2">
+                    <div>
+                        {{this.name}}: <strong>{{this.price_text}}</strong> each
+                        {{#if this.description}}<div class="small">{{this.description}}</div>{{/if}}
+                        <div class="small text-body-secondary">{{this.left}} left, up to {{this.quantity_limit}} per item{{#if this.is_seat}}, uses up a seat{{/if}}</div>
+                    </div>
+                    <div class="d-flex gap-2">
+                        <button type="button" class="btn btn-sm btn-outline-primary" data-toggle-form="extra_{{this.id}}" aria-expanded="false" aria-controls="extra_{{this.id}}">Edit</button>
+                        <form method="POST" action="/admin/store/{{../item.id}}/extras/{{this.id}}/delete" data-confirm='Delete "{{this.name}}"? Anyone with it in their cart will have to remove that line.'>
+                            <button type="submit" class="btn btn-sm btn-outline-danger">Delete</button>
+                        </form>
+                    </div>
+                </div>
+                <form method="POST" action="/admin/store/{{../item.id}}/extras/{{this.id}}" class="py-3" id="extra_{{this.id}}" hidden>
+                    {{> store_extra_fields id=(concat "extra_" this.id) extra=this}}
+                    <div class="d-flex gap-2 mt-3">
+                        <button type="submit" class="btn btn-primary">Save</button>
+                        <button type="button" class="btn btn-outline-secondary" data-cancel-form="extra_{{this.id}}">Cancel</button>
+                    </div>
+                </form>
+            </div>
+            {{else}}
+            <p class="border-top pt-2 mb-0 text-body-secondary">None.</p>
+            {{/each}}
+        </div>
+    </div>
+    {{/if}}
+</div>
+
+<script>
+    // Shows the picture while its address is typed, and hides it when it doesn't load.
+    const imageInput = document.getElementById('item_image');
+    const imagePreview = document.getElementById('item_image_preview');
+    imagePreview.addEventListener('load', () => { imagePreview.hidden = false; });
+    imagePreview.addEventListener('error', () => { imagePreview.hidden = true; });
+    const showImage = () => {
+        imagePreview.hidden = true;
+        if (imageInput.value.trim()) imagePreview.src = imageInput.value.trim();
+    };
+    imageInput.addEventListener('change', showImage);
+    showImage();
+</script>

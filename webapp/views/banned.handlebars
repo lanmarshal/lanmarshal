@@ -1,0 +1,5 @@
+<div class="container py-5 text-center">
+    <h2>Your account is banned</h2>
+    {{#if reason}}<p class="text-break">Reason: {{reason}}</p>{{/if}}
+    <p class="text-body-secondary mb-0">You can't log in to this site. If you think this is a mistake, or have a question about your information, {{#if contact}}write to <a href="mailto:{{contact}}">{{contact}}</a>{{else}}ask our staff{{/if}}.</p>
+</div>

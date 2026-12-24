@@ -1,0 +1,60 @@
+{
+  "name": "lan-marshal",
+  "version": "1.0.0",
+  "description": "The website for a LAN party: tickets, seats, check-in, tournaments and more",
+  "private": true,
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch scripts/dev.js",
+    "make-admin": "node scripts/make-admin.js",
+    "test": "node --test \"test/*.test.js\""
+  },
+  "keywords": [],
+  "author": "",
+  "license": "AGPL-3.0-or-later",
+  "engines": {
+    "node": ">=22.23.5"
+  },
+  "dependencies": {
+    "@fontsource-variable/saira": "^5.3.1",
+    "@fortawesome/fontawesome-free": "^7.3.1",
+    "@paypal/paypal-server-sdk": "^2.5.0",
+    "bootstrap": "^5.3.9",
+    "connect-sqlite3": "^0.9.18",
+    "cookie-parser": "^1.4.7",
+    "datatables": "^1.10.18",
+    "dotenv": "^18.0.10",
+    "express": "^5.3.0",
+    "express-fileupload": "^1.6.0",
+    "express-handlebars": "^9.0.6",
+    "express-session": "^1.19.0",
+    "handlebars": "^4.7.8",
+    "jodit": "^4.22.3",
+    "jquery": "^3.8.0",
+    "jquery-ui": "^1.14.2",
+    "node-steam-openid": "^2.0.0",
+    "sequelize": "^6.37.8",
+    "sqlite3": "^6.0.1",
+    "tar-stream": "^2.2.0"
+  },
+  "overrides": {
+    "connect-sqlite3": {
+      "sqlite3": "$sqlite3"
+    },
+    "sequelize": {
+      "uuid": "^11.1.1"
+    },
+    "tar": "^8.2.0",
+    "node-gyp": "^13.2.0"
+  },
+  "allowScripts": {
+    "sqlite3@6.0.1": true
+  },
+  "homepage": "https://github.com/lanmarshal/lanmarshal",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/lanmarshal/lanmarshal.git"
+  },
+  "bugs": "https://github.com/lanmarshal/lanmarshal/issues"
+}

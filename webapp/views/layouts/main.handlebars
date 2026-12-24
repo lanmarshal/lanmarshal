@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en" data-bs-theme="dark">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{{siteTitle page_title}}</title>
+    <script type='text/javascript' src="/jquery/jquery.js"></script>
+    <script type='text/javascript' src="/jquery-ui/jquery-ui.js"></script>
+    <script type='text/javascript' src="/jquery-datatables/js/jquery.dataTables.min.js"></script>
+    <link rel="stylesheet" type="text/css" href="https://use.fontawesome.com/releases/v6.5.0/css/all.css" />
+    <script type='text/javascript' src="/bootstrap/js/bootstrap.bundle.min.js"></script>
+    <script type='text/javascript' src="/js/datetime.js"></script>
+    <script type='text/javascript' src="/js/number_wheel.js"></script>
+    <link rel="stylesheet" type="text/css" href="/bootstrap/css/bootstrap.css">
+    <link rel="stylesheet" type="text/css" href="/jquery-datatables/css/jquery.dataTables.min.css" />
+    <link rel="stylesheet" type="text/css" href="/css/site.css" />
+    <link rel="stylesheet" type="text/css" href="/css/crt.css" />
+    {{> site_look}}
+
+</head>
+
+<body class="d-flex flex-column vh-100">
+    <div class="container">
+        <nav class="navbar navbar-expand-lg">
+            <a class="navbar-brand" href="/">{{#if site.ownIcon}}<img src="{{site.icon}}" alt="" width="28" height="28" class="rounded me-2">{{/if}}{{#if gatheringName}}{{gatheringName}}{{else}}{{site.name}}{{/if}}</a>
+            <a href="/directions" class="btn btn-primary d-lg-none ms-auto me-2" aria-label="Directions" title="Directions"><i class="fa-solid fa-route fa-fw"></i></a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNavAltMarkup" aria-controls="navbarNavAltMarkup" aria-expanded="false" aria-label="Toggle navigation">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse flex-grow-1 text-right" id="navbarNavAltMarkup">
+                <ul class="navbar-nav ms-auto flex-nowrap">
+                    <li class="nav-item d-lg-none">
+                        <a href="/directions" class="btn btn-primary btn-lg w-100 my-2"><i class="fa-solid fa-route fa-fw"></i>&nbsp;Get Directions</a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="/" class="nav-link mx-0 my-2 menu-item"><i class="fa-solid fa-house fa-fw"></i>&nbsp;Home</a>
+                    </li>
+                    {{#if site.features.store}}
+                    <li class="nav-item">
+                        <a href="/store" class="nav-link mx-0 my-2 menu-item"><i class="fa-solid fa-shop fa-fw"></i>&nbsp;Store</a>
+                    </li>
+                    {{/if}}
+                    <li class="nav-item">
+                        <a href="/seating" class="nav-link mx-0 my-2 menu-item"><i class="fa-solid fa-chair fa-fw"></i>&nbsp;Seating</a>
+                    </li>
+                    {{#if site.features.sponsors}}
+                    <li class="nav-item">
+                        <a href="/sponsors" class="nav-link mx-0 my-2 menu-item"><i class="fa-solid fa-handshake fa-fw"></i>&nbsp;Sponsors</a>
+                    </li>
+                    {{/if}}
+                    <li class="nav-item dropdown">
+                        <a class="nav-link mx-0 my-2 menu-item dropdown-toggle" href="#" id="funDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false"><i class="fa-solid fa-gamepad fa-fw"></i>&nbsp;At the LAN{{#if funWaiting}} <span class="badge text-bg-warning" title="Waiting for staff">{{funWaiting}}</span>{{/if}}</a>
+                        <div class="dropdown-menu" aria-labelledby="funDropdown">
+                            <a class="dropdown-item" href="/schedule"><i class="fa-solid fa-calendar-days fa-fw"></i>&nbsp;Schedule{{#if scheduleWaiting}} <span class="badge text-bg-warning" title="Suggestions waiting for approval">{{scheduleWaiting}}</span>{{/if}}</a>
+                            {{#if hasTournaments}}
+                            <a class="dropdown-item" href="/tournaments"><i class="fa-solid fa-trophy fa-fw"></i>&nbsp;Tournaments{{#if tournamentsWaiting}} <span class="badge text-bg-warning" title="Tournaments waiting for a decision">{{tournamentsWaiting}}</span>{{/if}}</a>
+                            {{else if suggestTournament}}
+                            <a class="dropdown-item" href="/tournaments"><i class="fa-solid fa-trophy fa-fw"></i>&nbsp;Suggest a Tournament</a>
+                            {{else if hasPastTournaments}}
+                            <a class="dropdown-item" href="/tournaments/past"><i class="fa-solid fa-trophy fa-fw"></i>&nbsp;Past Tournaments</a>
+                            {{/if}}
+                            <a class="dropdown-item" href="/gallery"><i class="fa-solid fa-camera fa-fw"></i>&nbsp;Gallery{{#if photosWaiting}} <span class="badge text-bg-warning" title="Pictures waiting for approval">{{photosWaiting}}</span>{{/if}}</a>
+                            {{#if site.features.caffeine}}<a class="dropdown-item" href="/caffeine"><i class="fa-solid fa-mug-hot fa-fw"></i>&nbsp;Caffeine Log</a>{{/if}}
+                            {{#if showGames}}
+                            <a class="dropdown-item" href="/games"><i class="fa-solid fa-chart-simple fa-fw"></i>&nbsp;Popular Games</a>
+                            {{/if}}
+                            {{#each funLinks}}
+                            <a class="dropdown-item" href="{{this.url}}"{{#if this.external}} target="_blank" rel="noopener noreferrer"{{/if}}><i class="{{this.icon}} fa-fw"></i>&nbsp;{{this.name}}</a>
+                            {{/each}}
+                        </div>
+                    </li>
+                    {{#if cartCount}}{{#if site.features.store}}
+                    <li class="nav-item">
+                        <a href="/store/cart" class="nav-link mx-0 my-2 menu-item" title="{{cartCount}} items in your cart"><i class="fa-solid fa-cart-shopping fa-fw"></i>&nbsp;Cart ({{cartCount}})</a>
+                    </li>
+                    {{/if}}{{/if}}
+                    {{#if user_dropdown.admin}}
+                    <li class="nav-item dropdown">
+                        <a class="nav-link mx-0 my-2 menu-item dropdown-toggle" href="#" id="adminDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Admin" title="Admin"><i class="fa-solid fa-gear fa-fw"></i><span class="admin-word">&nbsp;Admin</span>{{#if user_dropdown.waiting}} <span class="badge text-bg-warning" title="Data requests waiting">{{user_dropdown.waiting}}</span>{{/if}}</a>
+                        <div class="dropdown-menu dropdown-menu-end" aria-labelledby="adminDropdown">
+                            {{#each user_dropdown.admin}}
+                            {{#unless @first}}<div class="dropdown-divider"></div>{{/unless}}
+                            {{> menu_group this}}
+                            {{/each}}
+                        </div>
+                    </li>
+                    {{/if}}
+                    <li class="nav-item dropdown">
+                        <a class="nav-link mx-0 my-2 menu-item dropdown-toggle" href="#" id="navbarDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">{{#if user_dropdown.loggedIn}}<img height="16" src="{{user_dropdown.avatar}}" alt="">&nbsp;<span class="menu-name">{{user_dropdown.name}}</span>{{else}}<i class="fa-brands fa-steam-symbol fa-fw"></i>&nbsp;Login{{/if}}</a>
+                        <div class="dropdown-menu dropdown-menu-end" aria-labelledby="navbarDropdown">
+                            {{#if user_dropdown.loggedIn}}
+                            <a class="dropdown-item" href="/profile"><i class="fa-brands fa-steam-symbol fa-fw"></i>&nbsp;Profile & Settings</a>
+                            {{else}}
+                            <a class="dropdown-item" href="/auth/steam"><i class="fa-brands fa-steam-symbol fa-fw"></i>&nbsp;Login via Steam</a>
+                            {{/if}}
+                            {{#if site.discord}}<a class="dropdown-item" href="/join_us"><i class="fa-brands fa-discord fa-fw"></i>&nbsp;Our Discord</a>{{/if}}
+                            {{#each user_dropdown.staff}}
+                            <div class="dropdown-divider"></div>
+                            {{> menu_group this}}
+                            {{/each}}
+                            <div class="dropdown-divider"></div>
+                            <a class="dropdown-item" href="#" onclick="toggleCRT();"><i class="fa-solid fa-tv fa-fw"></i>&nbsp;CRT?</a>
+                            {{#if user_dropdown.loggedIn}}
+                            <a class="dropdown-item" href="/auth/steam/logout"><i class="fa-solid fa-power-off fa-fw"></i>&nbsp;Logout</a>
+                            {{/if}}
+                        </div>
+                    </li>
+                </ul>
+            </div>
+        </nav>
+    </div>
+<script>
+    $(document).ready(function () {
+        $('.dropdown-toggle').dropdown();
+    });
+    function toggleCRT() {
+        document.body.classList.toggle('crt');
+    }
+</script>
+
+{{#if preview}}
+<div class="container no-print">
+    <form method="POST" action="/admin/gathering/view/live" class="alert alert-warning d-flex flex-wrap justify-content-between align-items-center gap-2 py-2">
+        <span>You are working on <strong>{{preview.name}}</strong>. {{#if preview.live}}Visitors see <strong>{{preview.live}}</strong>.{{else}}Visitors see no event.{{/if}}</span>
+        {{#if preview.live}}<button type="submit" class="btn btn-sm btn-outline-warning">Back to Live Event</button>{{/if}}
+    </form>
+</div>
+{{/if}}
+
+{{#if mustAgree}}
+<div class="container no-print">
+    <div id="policy_reminder" class="alert alert-warning d-flex flex-wrap justify-content-between align-items-center gap-2 py-2">
+        <span>You have a ticket for {{gatheringName}}, but haven't agreed to the event policy yet.</span>
+        <a class="btn btn-sm btn-outline-warning" href="/policy">Read It</a>
+    </div>
+</div>
+{{/if}}
+
+{{{body}}}
+
+    <footer class="footer mt-auto py-3 text-center">
+        <div class="container">
+            <div>{{site.name}} · {{#if hasPolicy}}<a href="/policy">Event Policy</a> · {{/if}}<a href="/privacy">Privacy</a>{{#if site.source}} · Runs on <a href="{{site.source}}" title="Free software. Get the source code">LAN Marshal</a>{{/if}}</div>
+            <span class="text-muted">{{{footer.footer_text}}}</span>
+        </div>
+    </footer>
+</body>
+</html>

@@ -1,0 +1,37 @@
+<div id="main_container">
+<style>
+    .store-box {
+        display: flex;
+        flex-direction: row;
+        flex-wrap: wrap;
+        justify-content: space-evenly;
+    }
+    .store-item {
+        width: 300px;
+        height: 300px;
+        align-content: center;
+        flex-basis: auto;
+    }
+    .store-item-text {
+        text-align: center;
+    }
+</style>
+<div class="store-box">
+{{#each storeItemsOnDisplay}}
+    <div  class="store-item">
+	    <div class="panel panel-warning">
+            <div class="panel-heading">
+                <h3 class="panel-title store-item-text">{{this.name}}</h3>
+			</div>
+			<div class="panel-body store-item-text">
+				<a href="/store/item/{{this.id}}"><img width="120" src='{{this.image}}'></a><br>{{this.description}}<br>
+				<a href="/store/item/{{this.id}}">${{this.base_price}}</a><br> {{this.quantity_left}} remaining
+			</div>
+		</div>
+    </div>
+{{else}}
+    <li>No Items For Sale At The Moment</li>
+{{/each}}
+</div>
+
+</div>

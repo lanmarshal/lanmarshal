@@ -1,0 +1,107 @@
+/* Rows of whole pictures. gallery.js sets --shape, the width of a picture divided by its height. */
+.photo-rows {
+	--row: 240px;
+	display: flex;
+	flex-wrap: wrap;
+	gap: 6px;
+}
+.photo-rows-small {
+	--row: 130px;
+}
+/* Fills the last row, so its pictures don't stretch. */
+.photo-rows::after {
+	content: "";
+	flex: 1000 1 0;
+}
+.photo-open {
+	--shape: 1.333;
+	flex: var(--shape) 1 calc(var(--shape) * var(--row));
+	max-width: calc(var(--shape) * var(--row) * 1.7);
+	aspect-ratio: var(--shape);
+	padding: 0;
+	border: 0;
+	border-radius: 0.375rem;
+	overflow: hidden;
+	background: var(--bs-tertiary-bg);
+}
+.photo-open img {
+	width: 100%;
+	height: 100%;
+	object-fit: cover;
+	transition: transform 0.2s;
+}
+.photo-open:hover img {
+	transform: scale(1.03);
+}
+.photo-open:focus-visible,
+.photo-step:focus-visible {
+	outline: 3px solid var(--accent);
+}
+#photo_drop {
+	border: 2px dashed transparent;
+}
+#photo_drop.over {
+	border-color: var(--accent);
+}
+#photo_files:focus-visible + label {
+	outline: 3px solid var(--accent);
+}
+
+/* The large view */
+#photo_dialog .modal-content {
+	background: #000;
+}
+#photo_stage {
+	position: relative;
+	flex: 1;
+	min-height: 0;
+	touch-action: pan-y pinch-zoom;
+}
+#photo_large {
+	width: 100%;
+	height: 100%;
+	object-fit: contain;
+}
+.photo-step {
+	position: absolute;
+	width: 3rem;
+	height: 3rem;
+	border: 0;
+	border-radius: 50%;
+	color: #fff;
+	background: rgba(0, 0, 0, 0.55);
+}
+.photo-step:hover {
+	background: rgba(70, 70, 70, 0.9);
+}
+#photo_previous,
+#photo_next {
+	top: calc(50% - 1.5rem);
+}
+#photo_previous {
+	left: 0.75rem;
+}
+#photo_next {
+	right: 0.75rem;
+}
+#photo_close {
+	top: 0.75rem;
+	right: 0.75rem;
+}
+
+@media (max-width: 575.98px) {
+	.photo-rows {
+		--row: 130px;
+	}
+	.photo-open {
+		max-width: 100%;
+	}
+	.photo-rows-small {
+		--row: 90px;
+	}
+}
+@media (prefers-reduced-motion: reduce) {
+	.photo-open img {
+		transition: none;
+	}
+}

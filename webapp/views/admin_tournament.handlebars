@@ -1,0 +1,197 @@
+<link rel="stylesheet" type="text/css" href="/css/tournaments.css">
+<script src="/js/people.js"></script>
+<script src="/js/send.js"></script>
+<script src="/js/score.js"></script>
+<script src="/js/tournaments.js"></script>
+
+<div class="container-fluid px-4 py-3">
+    <p class="mb-2">{{#if isStaff}}<a href="/admin/tournaments">Tournament Manager</a>{{else}}<a href="/tournaments">All tournaments</a>{{/if}}</p>
+    <div class="d-flex flex-wrap justify-content-between align-items-start gap-3 mb-3">
+        <div>
+            <h3 id="manage_name" class="mb-0 text-break"></h3>
+            <div id="manage_about" class="text-body-secondary"></div>
+        </div>
+        <div class="d-flex flex-wrap gap-2">
+            <button type="button" id="manage_start" class="btn btn-success">Start Tournament</button>
+            <button type="button" id="manage_finish" class="btn btn-success" hidden>Finish Tournament</button>
+            <button type="button" id="manage_reopen" class="btn btn-outline-warning" hidden>Reopen</button>
+            <a id="manage_view" class="btn btn-outline-light">View Page</a>
+            <button type="button" id="manage_edit" class="btn btn-outline-primary">Edit</button>
+            <button type="button" id="manage_reset" class="btn btn-outline-danger" hidden></button>
+            <button type="button" id="manage_delete" class="btn btn-outline-danger">Delete</button>
+        </div>
+    </div>
+    <div id="manage_problem" class="alert alert-danger py-2" role="alert" hidden></div>
+
+    <section id="community_box" class="alert alert-info" hidden>
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2">
+            <div><strong id="community_title"></strong> <span id="community_text" class="text-break"></span></div>
+            <div id="community_buttons" class="d-flex flex-wrap gap-2"></div>
+        </div>
+    </section>
+    {{#unless isStaff}}
+    <details class="team mb-4" open>
+        <summary><strong>How to run your tournament</strong></summary>
+        <ol class="mt-2 ps-3">
+            <li>People sign up on the tournament's page. Tell them about it!</li>
+            {{#if scored}}
+            <li>Click <strong>Start Tournament</strong> when people can play. They can still sign up after that.</li>
+            {{#if contest}}
+            <li>Players send in a screenshot. Approve or reject it on this page, if possible before voting opens.</li>
+            <li>Voting opens and closes by itself, at the times you chose.</li>
+            <li>After that, if there is a tie, let them play rock paper scissors and record who won here. You can also leave it, and they share the place.</li>
+            {{else}}
+            {{#if remote}}
+            <li>Players send in their scores with a screenshot. They show up on this page. Check that the picture shows that score, and approve or reject it.</li>
+            {{else}}
+            <li>After each try, find the player below and enter the score.</li>
+            {{/if}}
+            {{/if}}
+            <li>You can't enter or check your own {{#if contest}}entries{{else}}scores{{/if}}. Ask our staff to do that.</li>
+            <li>Click <strong>Finish Tournament</strong> at the end, to announce the winners.</li>
+            {{else}}
+            <li>Before you start, check the teams below. <strong>Disable</strong> the ones that can't play.</li>
+            <li>Click <strong>Start Tournament</strong> to draw who plays whom. Nobody can sign up after that.</li>
+            <li data-reporting="off">After each {{#if boiloff}}round{{else}}match{{/if}}, enter the score{{#unless boiloff}} by clicking the match{{/unless}}. To let captains report scores themselves, click <strong>Edit</strong>.</li>
+            <li data-reporting="on">Tell every captain to report their scores. Reports show up on this page, and you can accept one, or enter a score yourself, by clicking the match.</li>
+            {{/if}}
+            <li>If something goes wrong that you can't solve, ask our staff. They can change everything here too.</li>
+        </ol>
+        {{#unless scored}}
+        <div data-reporting="on">
+            <strong>How captains report scores</strong>
+            <div class="mt-2">{{> score_guide boiloff=boiloff runner="you"}}</div>
+        </div>
+        {{/unless}}
+    </details>
+    {{/unless}}
+    <section id="discord_box" class="team mb-4" hidden>
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2">
+            <div><strong><i class="fa-brands fa-discord" aria-hidden="true"></i> Discord</strong> <span id="discord_text"></span></div>
+            <div id="discord_buttons" class="d-flex flex-wrap gap-2"></div>
+        </div>
+        <div id="discord_problem" class="small text-warning mt-1" role="status" hidden></div>
+    </section>
+    <section id="station_box" class="team mb-4" style="max-width: 44rem;" hidden>
+        <h4 class="h5">Enter a Score</h4>
+        <div id="station_find">
+            <label for="station_search" class="form-label">Who played?</label>
+            <input type="search" id="station_search" class="form-control form-control-lg" placeholder="Type a name" autocomplete="off">
+            <div id="station_people" class="d-grid gap-2 mt-2"></div>
+            <p id="station_none" class="text-body-secondary mt-2 mb-0" hidden></p>
+        </div>
+        <form id="station_form" hidden>
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
+                <div><div id="station_name" class="fs-4 fw-bold text-break"></div><div id="station_state" class="text-body-secondary"></div></div>
+                <button type="button" id="station_back" class="btn btn-outline-light">Someone Else</button>
+            </div>
+            <label for="station_value" id="station_label" class="form-label"></label>
+            <div class="d-flex gap-2">
+                <input type="text" id="station_value" class="form-control form-control-lg" maxlength="12" autocomplete="off" required>
+                <button type="submit" id="station_save" class="btn btn-lg btn-primary">Save</button>
+            </div>
+        </form>
+        <p id="station_done" class="text-success mt-2 mb-0" role="status" hidden></p>
+    </section>
+    <section id="tie_box" class="team mb-4" style="max-width: 44rem;" hidden>
+        <h4 class="h5 mb-1">Ties</h4>
+        <p class="small text-body-secondary mb-2">Let them play rock paper scissors, and record who won. If you don't, they share the place.</p>
+        <div id="tie_list"></div>
+    </section>
+    <section id="check_box" class="mb-4" hidden>
+        <h4 class="h5 mb-1">{{#if contest}}Entries{{else}}Scores{{/if}} to Check <span id="check_count" class="badge text-bg-warning"></span></h4>
+        <p class="small text-body-secondary mb-2">{{#if contest}}Approved entries show to everyone once voting opens.{{else}}Does the picture show this score? If the number is wrong, correct it and then approve it.{{/if}}</p>
+        <div id="check_list" class="check-grid"></div>
+    </section>
+    <section id="reported_box" class="team mb-4" hidden>
+        <h4 class="h5 mb-1">Reported by Captains <span id="reported_count" class="badge text-bg-warning"></span></h4>
+        <p class="small text-body-secondary mb-2">These don't count yet. A score counts by itself once both captains report the same one.</p>
+        <div id="reported_list"></div>
+    </section>
+    <p id="manage_hint" class="text-body-secondary" hidden>Click a match to enter its score. Orange ones are ready to play.</p>
+    <div id="round_box" class="team mb-4" style="max-width: 44rem;" hidden>
+        <form id="round_form">
+            <h4 id="round_title" class="h5"></h4>
+            <p class="small text-body-secondary">Enter the scores and check who goes through. The rest are out. When only one goes through, it has won. <span data-reporting="on">Scores that captains reported are filled in, but only count once you save them.</span></p>
+            <table class="table align-middle">
+                <thead><tr><th>Team</th><th style="width: 9rem;">Score</th><th class="text-center" style="width: 7rem;">Through</th></tr></thead>
+                <tbody id="round_teams"></tbody>
+            </table>
+            <div class="d-flex flex-wrap align-items-center gap-2">
+                <label for="round_top">Check the top</label>
+                <input type="number" id="round_top" class="form-control form-control-sm" style="width: 5rem;" min="1" step="1">
+                <button type="button" id="round_pick" class="btn btn-sm btn-outline-light">Check</button>
+                <button type="submit" class="btn btn-sm btn-outline-primary ms-auto">Save Scores</button>
+                <button type="button" id="round_next" class="btn btn-sm btn-success"></button>
+            </div>
+        </form>
+        <button type="button" id="round_undo" class="btn btn-sm btn-outline-warning mt-2">Undo Last Round</button>
+    </div>
+    <div id="manage_matches" class="mb-4"></div>
+    <details id="tries_box" class="team mb-4" hidden>
+        <summary><strong>All {{#if contest}}Entries{{else}}Scores{{/if}}</strong> <span id="tries_count" class="badge text-bg-secondary"></span></summary>
+        <div id="tries_list" class="mt-2"></div>
+    </details>
+
+    <div class="row g-4">
+        <div class="col-12 col-lg">
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+                <div>
+                    <h4 class="mb-0">{{#if scored}}Players{{else}}Teams{{/if}}</h4>
+                    <div id="manage_summary" class="small text-body-secondary"></div>
+                </div>
+                <div class="d-flex flex-wrap gap-2">
+                    <button type="button" id="manage_disable" class="btn btn-sm btn-outline-warning" hidden>Disable Incomplete Teams</button>
+                    <form id="manage_new_team" class="d-flex gap-2">
+                        <input type="text" id="new_team_name" class="form-control form-control-sm" maxlength="60" placeholder="{{#if scored}}New player{{else}}New team{{/if}}" aria-label="{{#if scored}}Name of a new player{{else}}New team name{{/if}}" autocomplete="off" required>
+                        <button type="submit" class="btn btn-sm btn-primary text-nowrap">Add {{#if scored}}Player{{else}}Team{{/if}}</button>
+                    </form>
+                </div>
+            </div>
+            <p id="seed_hint" class="small text-body-secondary" hidden>Give your strongest teams a seed, with 1 for the best, so they can't meet early. The rest are drawn at random.</p>
+            <div id="manage_teams" class="team-grid"></div>
+            <p id="manage_teams_none" class="text-body-secondary" hidden>No teams yet.</p>
+        </div>
+        <div id="free_column" class="col-12 col-lg-4 col-xl-3">
+            <div id="free_box" class="team">
+                <h4 class="h5">{{#if scored}}Not Signed Up{{else}}Not on a Team{{/if}} <span id="free_count" class="badge text-bg-secondary"></span></h4>
+                <p class="small text-body-secondary mb-2">{{#if scored}}Everyone else with a ticket. Use the menu to sign someone up.{{else}}{{#if isStaff}}Everyone with a ticket, and people looking for a team.{{else}}These people are looking for a team.{{/if}} Drag someone to a team, or use the menu.{{/if}}</p>
+                <input type="search" id="free_search" class="form-control form-control-sm mb-2" placeholder="Find someone" aria-label="Find someone" autocomplete="off">
+                <div id="free_list" class="free-list"></div>
+                <p id="free_none" class="small text-body-secondary mb-0" hidden></p>
+            </div>
+        </div>
+    </div>
+</div>
+
+{{> tournament_dialog kinds=kinds units=units voters=voters sponsors=sponsors MAX_PER_TEAM=MAX_PER_TEAM MAX_TRIES=MAX_TRIES staff=isStaff}}
+
+<div class="modal fade" id="score_dialog" tabindex="-1" aria-labelledby="score_title" aria-hidden="true">
+  <div class="modal-dialog">
+    <form class="modal-content" id="score_form">
+      <div class="modal-header">
+        <h5 class="modal-title" id="score_title"></h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+        <div class="d-flex align-items-center gap-3 mb-3">
+          <label for="score_one" id="score_team1" class="flex-grow-1 text-break"></label>
+          <input type="number" id="score_one" name="score1" class="form-control" style="width: 7rem; flex: none;" min="0" max="99999" step="1" required>
+        </div>
+        <div class="d-flex align-items-center gap-3">
+          <label for="score_two" id="score_team2" class="flex-grow-1 text-break"></label>
+          <input type="number" id="score_two" name="score2" class="form-control" style="width: 7rem; flex: none;" min="0" max="99999" step="1" required>
+        </div>
+        <div class="form-text mt-2">The higher score wins. If you only know who won, enter 1 and 0.</div>
+        <div id="score_problem" class="alert alert-danger py-2 mt-3 mb-0" role="alert" hidden></div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" id="score_clear" class="btn btn-outline-danger me-auto">Clear Score</button>
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+        <button type="submit" class="btn btn-primary">Save</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script>document.addEventListener('DOMContentLoaded', () => manageTournament({{{tournamentJSON}}}));</script>

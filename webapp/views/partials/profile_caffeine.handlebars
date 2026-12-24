@@ -1,0 +1,22 @@
+{{!-- What someone logged at each event. --}}
+<div class="card mb-3">
+    <ul class="list-group list-group-flush">
+        {{#each events}}
+        <li class="list-group-item">
+            <details>
+                <summary><strong>{{this.name}}</strong> · {{this.mg}} mg, {{this.drinks}} {{#equal this.drinks 1}}drink{{else}}drinks{{/equal}}</summary>
+                <div class="table-responsive mt-2">
+                    <table class="table table-sm mb-0">
+                        <thead><tr><th>Time</th><th>Drink</th><th class="text-end">Size</th><th class="text-end">How many</th><th class="text-end">Caffeine</th></tr></thead>
+                        <tbody>
+                            {{#each this.entries}}
+                            <tr><td><time datetime="{{isoDate this.createdAt}}"></time></td><td class="text-break">{{this.name}}</td><td class="text-end text-nowrap">{{this.oz}} oz</td><td class="text-end">{{this.quantity}}</td><td class="text-end text-nowrap">{{this.mg}} mg</td></tr>
+                            {{/each}}
+                        </tbody>
+                    </table>
+                </div>
+            </details>
+        </li>
+        {{/each}}
+    </ul>
+</div>

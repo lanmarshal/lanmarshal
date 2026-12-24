@@ -1,0 +1,36 @@
+<script src="/js/people.js"></script>
+<script src="/js/send.js"></script>
+<div class="container py-3" style="max-width: 800px;">
+    <h2 class="mb-0">Event Policy</h2>
+    <p class="text-body-secondary">{{gatheringName}} · Last changed <time datetime="{{isoDate updated}}" data-date></time></p>
+    {{#each parts}}
+    {{#if this.heading}}<h4 class="mt-4 text-break">{{this.heading}}</h4>{{else}}<p style="white-space: pre-line; overflow-wrap: anywhere;">{{this.text}}</p>{{/if}}
+    {{/each}}
+
+    <div class="alert alert-info d-flex flex-wrap justify-content-between align-items-center gap-2 mt-4">
+        <span><strong>Under 18?</strong> You need {{#if hasWaiver}}this{{else}}our{{/if}} waiver to get in. A legal guardian has to fill it out and sign it, and you bring it with you.{{#unless hasWaiver}} Ask our staff for it.{{/unless}}</span>
+        {{#if hasWaiver}}<a class="btn btn-sm btn-outline-light" href="/waiver.pdf" target="_blank">Open the Waiver (PDF)</a>{{/if}}
+    </div>
+
+    {{#if agreed}}
+    <div class="alert alert-success mt-4">You agreed to this policy on <time datetime="{{isoDate agreed}}"></time>.{{#equal minor 'waiting'}} Don't forget to bring the signed waiver.{{/equal}}{{#equal minor 'received'}} We received your signed waiver.{{/equal}}</div>
+    {{else if canAgree}}
+    <div class="card mt-4">
+        <div class="card-body">
+            <p>You have a ticket for this event. Please confirm that you have read this policy and agree to it.</p>
+            {{> policy_age}}
+            <div id="policy_problem" class="alert alert-danger py-2" role="alert" hidden></div>
+            <button type="button" id="policy_agree" class="btn btn-primary">I Agree</button>
+        </div>
+    </div>
+    <script>
+        document.getElementById('policy_agree').addEventListener('click', async () => {
+            const age = document.querySelector('[name="policy_age"]:checked');
+            if (!age) return showMessage('policy_problem', 'Choose whether you will be 18 at the event.');
+            const { reply, error } = await sendJSON('/api/policy/agree', { id: {{id}}, under_18: age.value === 'minor' });
+            showMessage('policy_problem', error);
+            if (reply) window.location.reload();
+        });
+    </script>
+    {{/if}}
+</div>

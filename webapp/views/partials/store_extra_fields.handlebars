@@ -1,0 +1,37 @@
+{{!-- Fields for an extra. Pass it as "extra", or nothing for a new one, and an "id" to keep field ids unique. --}}
+<div class="row g-3">
+    <div class="col-md-8">
+        <label for="{{id}}_name" class="form-label">Name</label>
+        <input type="text" id="{{id}}_name" name="name" class="form-control" value="{{extra.name}}" maxlength="255" required>
+    </div>
+    <div class="col-md-4">
+        <label for="{{id}}_price" class="form-label">Price each</label>
+        <div class="input-group"><span class="input-group-text">$</span><input type="number" id="{{id}}_price" name="price" class="form-control" value="{{extra.price}}" min="0" max="999999" step="0.01" required></div>
+    </div>
+    <div class="col-12">
+        <label for="{{id}}_description" class="form-label">Description</label>
+        <input type="text" id="{{id}}_description" name="description" class="form-control" value="{{extra.description}}" maxlength="255">
+    </div>
+    <div class="col-sm-6 col-lg-3">
+        <label for="{{id}}_start" class="form-label">How many to sell</label>
+        <input type="number" id="{{id}}_start" name="quantity_start" class="form-control" value="{{extra.quantity_start}}" min="0" step="1" required>
+    </div>
+    {{#if extra}}
+    <div class="col-sm-6 col-lg-3">
+        <label for="{{id}}_left" class="form-label">Left</label>
+        <input type="number" id="{{id}}_left" name="quantity_left" class="form-control" value="{{extra.left}}" min="0" step="1" required>
+        <input type="hidden" name="quantity_left_was" value="{{#if extra.quantity_left}}{{extra.quantity_left}}{{else}}0{{/if}}">
+    </div>
+    {{/if}}
+    <div class="col-sm-6 col-lg-3">
+        <label for="{{id}}_limit" class="form-label">Most per item</label>
+        <input type="number" id="{{id}}_limit" name="quantity_limit" class="form-control" value="{{#if extra}}{{extra.quantity_limit}}{{else}}1{{/if}}" min="1" step="1" required>
+    </div>
+    <div class="col-sm-6 col-lg-3">
+        <label for="{{id}}_seat" class="form-label">Uses up a seat</label>
+        <select id="{{id}}_seat" name="is_seat" class="form-select">
+            <option value="0">No</option>
+            <option value="1" {{#if extra.is_seat}}selected{{/if}}>Yes</option>
+        </select>
+    </div>
+</div>

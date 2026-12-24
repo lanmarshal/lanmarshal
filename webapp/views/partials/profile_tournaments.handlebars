@@ -1,0 +1,15 @@
+{{!-- Tournaments someone played in, with how they did. --}}
+<div class="card mb-3">
+    <ul class="list-group list-group-flush">
+        {{#each tournaments}}
+        <li class="list-group-item d-flex flex-wrap justify-content-between align-items-center gap-2">
+            <div class="text-break">
+                <strong>{{#if this.hasPage}}<a class="link-light" href="/tournaments/{{this.id}}">{{this.name}}</a>{{else}}{{this.name}}{{/if}}</strong>{{#if this.unofficial}} <span class="badge text-bg-dark">Unofficial</span>{{/if}}
+                {{#if this.team}}<div>{{this.team}}{{#if this.captain}} <span class="badge text-bg-warning">Captain</span>{{/if}}</div>{{/if}}
+                <div class="small text-body-secondary">{{this.event}}{{#if this.game}} · {{this.game}}{{/if}}{{#if this.date_start}} · <time datetime="{{isoDate this.date_start}}" data-date></time>{{/if}}</div>
+            </div>
+            <span class="badge {{#if this.result.won}}text-bg-success{{else}}text-bg-secondary{{/if}}">{{#if this.result.won}}🏆 {{/if}}{{this.result.text}}</span>
+        </li>
+        {{/each}}
+    </ul>
+</div>

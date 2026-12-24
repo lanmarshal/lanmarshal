@@ -1,0 +1,57 @@
+{{!-- Adds or edits a schedule item. Pass the types as "kinds", and staff=true on the staff page. --}}
+<div class="modal fade" id="schedule_dialog" tabindex="-1" aria-labelledby="schedule_title" aria-hidden="true">
+  <div class="modal-dialog modal-lg">
+    <form class="modal-content" id="schedule_form">
+      <div class="modal-header">
+        <h5 class="modal-title" id="schedule_title"></h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+        <div class="row g-3">
+          <div class="col-md-8">
+            <label for="schedule_item_title" class="form-label">Title</label>
+            <input type="text" id="schedule_item_title" name="title" class="form-control" maxlength="255" autocomplete="off" required>
+          </div>
+          <div class="col-md-4">
+            <label for="schedule_item_kind" class="form-label">Type</label>
+            <select id="schedule_item_kind" name="kind" class="form-select">
+              {{#each kinds}}<option value="{{this.id}}">{{this.name}}</option>{{/each}}
+            </select>
+          </div>
+          <div class="col-md-6">
+            <label for="schedule_item_start" class="form-label">Starts</label>
+            <input type="datetime-local" id="schedule_item_start" name="date_start" class="form-control" required>
+            <div id="schedule_outside" class="form-text text-warning" hidden>This is outside the dates of the event.</div>
+          </div>
+          <div class="col-md-6">
+            <label for="schedule_item_stop" class="form-label">Ends (optional)</label>
+            <input type="datetime-local" id="schedule_item_stop" name="date_stop" class="form-control">
+          </div>
+          <div class="col-12">
+            <label for="schedule_item_location" class="form-label">Place (optional)</label>
+            <input type="text" id="schedule_item_location" name="location" class="form-control" maxlength="255" autocomplete="off">
+          </div>
+          <div class="col-12">
+            <label for="schedule_item_description" class="form-label">Details (optional)</label>
+            <textarea id="schedule_item_description" name="description" class="form-control" rows="4" maxlength="5000"></textarea>
+          </div>
+          {{#if staff}}
+          <div class="col-12">
+            <div class="form-check">
+              <input type="checkbox" id="schedule_item_visible" name="visible" class="form-check-input">
+              <label for="schedule_item_visible" class="form-check-label">Show it to visitors</label>
+            </div>
+          </div>
+          {{else}}
+          <div class="col-12 text-body-secondary">Staff look at suggestions before everyone can see them.</div>
+          {{/if}}
+        </div>
+      </div>
+      <div class="modal-footer">
+        <div id="schedule_form_problem" class="alert alert-danger py-2 mb-0 me-auto" role="alert" hidden></div>
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+        <button type="submit" id="schedule_save" class="btn btn-primary">{{#if staff}}Save{{else}}Send{{/if}}</button>
+      </div>
+    </form>
+  </div>
+</div>

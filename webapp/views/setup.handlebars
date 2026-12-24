@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en" data-bs-theme="dark">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Set Up the Site</title>
+    <link rel="stylesheet" href="/bootstrap/css/bootstrap.css">
+    <link rel="stylesheet" href="/css/site.css">
+    {{> site_look}}
+    <script src="/js/send.js"></script>
+    <script src="/js/data_requests.js"></script>
+</head>
+<body>
+<div class="container py-4" style="max-width: 640px;">
+    <h2>Set Up the Site</h2>
+    <p>{{#if claim}}After this you log in with Steam, and become the super admin.{{else}}The Steam key is missing, so nobody can log in.{{/if}} To restore a backup of another site instead, do this first, and then use <strong>Backup and Restore</strong>.</p>
+    <form data-send="/api/setup">
+        <div class="mb-3">
+            <label class="form-label" for="code">Setup code</label>
+            <input type="text" class="form-control font-monospace" id="code" name="code" maxlength="20" autocomplete="off" autocapitalize="characters" spellcheck="false" required>
+            <div class="form-text">This proves that the site is yours. It is in the log of the site, and in <code>setup-code.txt</code> next to the database. With Docker, look in <code>docker logs</code>.</div>
+        </div>
+        {{#if askName}}
+        <div class="mb-3">
+            <label class="form-label" for="group_name">Name of your group</label>
+            <input type="text" class="form-control" id="group_name" name="group_name" maxlength="60" required>
+            <div class="form-text">You can change this later, and add your logo and color.</div>
+        </div>
+        {{/if}}
+        {{#if askContact}}
+        <div class="mb-3">
+            <label class="form-label" for="contact_email">Email address for questions</label>
+            <input type="email" class="form-control" id="contact_email" name="contact_email" maxlength="100" required>
+            <div class="form-text">Everyone can see it on the Privacy page.</div>
+        </div>
+        {{/if}}
+        {{#if askAddress}}
+        <div class="mb-3">
+            <label class="form-label" for="address">Address of the site</label>
+            <input type="url" class="form-control" id="address" name="address" maxlength="200" required>
+            <div class="form-text">What people type to get here. Steam and PayPal send them back to this address.</div>
+        </div>
+        <script>document.getElementById('address').value = location.origin;</script>
+        {{/if}}
+        {{#if steam}}{{> key_field steam}}{{/if}}
+        {{#if others}}
+        <details class="mb-3">
+            <summary class="mb-3">Optional keys</summary>
+            <p class="text-body-secondary">You can also add these later in <strong>Settings</strong>.</p>
+            {{#each others}}{{#unless this.needed}}{{> key_field this}}{{/unless}}{{/each}}
+        </details>
+        {{/if}}
+        <button type="submit" class="btn btn-primary">{{#if claim}}Save and Log In{{else}}Save{{/if}}</button>
+        <div class="alert alert-danger py-2 mt-3" role="alert" hidden></div>
+    </form>
+</div>
+</body>
+</html>

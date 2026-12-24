@@ -1,0 +1,86 @@
+<script src="/js/send.js"></script>
+<script src="/js/people.js"></script>
+<script src="/js/users.js"></script>
+
+<div class="container py-3">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-3">
+        <div>
+            <h3 class="mb-0">User Manager</h3>
+            <div class="text-body-secondary">Tickets, seats, roles and tournaments are for {{gatheringName}}</div>
+        </div>
+        <button type="button" id="users_ban_other" class="btn btn-outline-danger">Ban a Steam ID</button>
+    </div>
+    <div id="users_problem" class="alert alert-danger py-2" role="alert" hidden></div>
+
+    <div class="row g-2 mb-2">
+        <div class="col-sm-6"><input type="search" id="users_search" class="form-control" placeholder="Steam name, Steam ID or Discord name" aria-label="Search" autocomplete="off"></div>
+        <div class="col-6 col-sm-3"><select id="users_filter" class="form-select" aria-label="Show"></select></div>
+        <div class="col-6 col-sm-3">
+            <select id="users_sort" class="form-select" aria-label="Sort by">
+                <option value="name">By name</option>
+                <option value="new">Newest first</option>
+            </select>
+        </div>
+    </div>
+    <p id="users_count" class="small text-body-secondary mb-2" aria-live="polite"></p>
+    <div class="table-responsive border rounded">
+        <table class="table table-hover align-middle mb-0">
+            <thead><tr><th>Person</th><th>Discord</th><th>Ticket</th><th>All events</th><th>Tournaments</th><th class="text-end">Actions</th></tr></thead>
+            <tbody id="users_list"></tbody>
+        </table>
+    </div>
+
+    <h4 class="mt-4">Banned</h4>
+    <p class="text-body-secondary mb-2">Banned accounts can't log in here or use the tournament buttons in Discord. Their tickets, seats and teams stay until you change those.</p>
+    <div id="bans_list" class="list-group"></div>
+</div>
+
+<div class="modal fade" id="ban_dialog" tabindex="-1" aria-labelledby="ban_title" aria-hidden="true">
+  <div class="modal-dialog">
+    <form class="modal-content" id="ban_form">
+      <div class="modal-header">
+        <h5 class="modal-title text-break" id="ban_title"></h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+        <div id="ban_steam_box" class="mb-3">
+          <label for="ban_steam" class="form-label">Steam ID or profile address</label>
+          <input type="text" id="ban_steam" class="form-control" autocomplete="off" spellcheck="false" placeholder="7656119…">
+          <div class="form-text">17 digits. It works for people who have never been on this site too.</div>
+        </div>
+        <label for="ban_reason" class="form-label">Reason (optional)</label>
+        <input type="text" id="ban_reason" class="form-control" maxlength="200" autocomplete="off">
+        <div class="form-text">The banned person sees this.</div>
+      </div>
+      <div class="modal-footer">
+        <div id="ban_problem" class="alert alert-danger py-2 mb-0 me-auto" role="alert" hidden></div>
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+        <button type="submit" id="ban_save" class="btn btn-danger">Ban</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div class="modal fade" id="ticket_dialog" tabindex="-1" aria-labelledby="ticket_title" aria-hidden="true">
+  <div class="modal-dialog">
+    <form class="modal-content" id="ticket_form">
+      <div class="modal-header">
+        <h5 class="modal-title text-break" id="ticket_title"></h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+        <label for="ticket_type" class="form-label">Kind of ticket for {{gatheringName}}</label>
+        <select id="ticket_type" class="form-select" required></select>
+        <div class="form-text">For example, for someone who paid at the door. The site takes no payment for it. You can take it back later.</div>
+        <div id="ticket_has" class="alert alert-info py-2 mt-3 mb-0">They already have a ticket for this event. This gives them another one.</div>
+      </div>
+      <div class="modal-footer">
+        <div id="ticket_problem" class="alert alert-danger py-2 mb-0 me-auto" role="alert" hidden></div>
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+        <button type="submit" id="ticket_save" class="btn btn-primary">Give Ticket</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script>document.addEventListener('DOMContentLoaded', () => manageUsers({{{usersJSON}}}));</script>
