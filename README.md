@@ -1,3 +1,5 @@
+![LAN Marshal, the website for your LAN party](docs/images/banner.png)
+
 # LAN Marshal
 
 The website for your LAN party. People log in with Steam, buy tickets, pick their seats and sign up for tournaments. Your staff check people in, and your
